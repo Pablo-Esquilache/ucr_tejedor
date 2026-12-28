@@ -17,6 +17,14 @@
     />
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased selection:bg-red-600 selection:text-white">
+    <!-- Static form declaration for Netlify Forms email notifications -->
+    <form name="contacto" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <input type="text" name="phone" />
+      <input type="text" name="locality" />
+      <textarea name="message"></textarea>
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -41,33 +41,27 @@ export function ContactPage() {
         message: message.trim(),
         consentPrivacy: consent,
       };
-      // 1. Save message to Supabase (always preserved in /admin)
+      // 1. Save message to Supabase (always preserved in /admin -> Mensajes)
       await submitContactMessage(payload);
 
-      // 2. Send email directly to the configured committee email via FormSubmit AJAX
-      const targetEmail = siteContent.contactEmail?.trim();
-      if (targetEmail) {
-        try {
-          await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-            },
-            body: JSON.stringify({
-              _subject: `[Web UCR Carlos Tejedor] Nuevo mensaje de ${payload.name} (${payload.locality})`,
-              _replyto: payload.email,
-              _template: 'table',
-              Nombre: payload.name,
-              Email: payload.email,
-              Telefono: payload.phone || 'No informado',
-              Localidad: payload.locality,
-              Mensaje: payload.message,
-            }),
-          });
-        } catch {
-          // Non-blocking: message is already safely stored in Supabase
-        }
+      // 2. Also submit to Netlify Forms (same-origin, fast, 4s timeout — never hangs UI)
+      try {
+        const body = new URLSearchParams({
+          'form-name': 'contacto',
+          name: payload.name,
+          email: payload.email,
+          phone: payload.phone || 'No informado',
+          locality: payload.locality,
+          message: payload.message,
+        });
+        await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString(),
+          signal: AbortSignal.timeout(4000),
+        });
+      } catch {
+        // Non-blocking: message is already safely saved in Supabase
       }
 
       setSent(true);
