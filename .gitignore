@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build & Netlify
+dist/
+.netlify/
+.vite/
+
+# Environment & Secrets (NEVER commit!)
+.env
+.env.local
+.env.*.local
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+
+# Local temporary uploads / test outputs
+tmp/
