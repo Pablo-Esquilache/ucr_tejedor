@@ -12,6 +12,7 @@ export interface SiteContent {
   contactEmail: string;
   contactPhone: string;
   contactInstagram: string;
+  contactFacebook?: string;
   contactMapEmbedUrl: string;
   updatedAt: string;
 }

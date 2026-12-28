@@ -69,36 +69,14 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* Gran presentación institucional con LOGO UCR y LOGO UCR 2 */}
-            <div className="lg:col-span-5 flex flex-col items-center justify-center">
-              <div className="relative w-full max-w-md bg-white rounded-3xl border border-slate-200/90 shadow-lg p-8 flex flex-col items-center">
-                <div className="absolute -top-3 right-6 px-3 py-1 rounded-full bg-slate-900 text-white text-[11px] font-semibold tracking-wider uppercase">
-                  Distrito Carlos Tejedor
-                </div>
-
-                <div className="flex items-center justify-center gap-6 py-2">
-                  <img
-                    src="/logos/logo-ucr-1.webp"
-                    alt="Escudo tradicional Unión Cívica Radical"
-                    className="h-40 sm:h-48 w-auto object-contain drop-shadow-sm"
-                  />
-                  <div className="hidden sm:flex flex-col items-center gap-2 pl-4 border-l border-slate-200">
-                    <img
-                      src="/logos/logo-ucr-2.png"
-                      alt="Emblema Unión Cívica Radical"
-                      className="h-24 w-auto object-contain opacity-95"
-                    />
-                    <span className="text-[11px] font-bold tracking-widest text-slate-500 uppercase">
-                      Comité Local
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-5 pt-4 border-t border-slate-100 w-full text-center">
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                    Carlos Tejedor · Tres Algarrobos · Colonia Seré · Timote · Curarú
-                  </p>
-                </div>
+            {/* Escudo grande en la portada principal */}
+            <div className="lg:col-span-5 flex items-center justify-center">
+              <div className="w-full max-w-sm bg-white rounded-3xl border border-slate-200/90 shadow-lg p-8 sm:p-10 flex items-center justify-center">
+                <img
+                  src="/logos/logo-ucr-1.webp"
+                  alt="Escudo Unión Cívica Radical"
+                  className="h-56 sm:h-64 w-auto object-contain drop-shadow-sm"
+                />
               </div>
             </div>
           </div>

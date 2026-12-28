@@ -1289,7 +1289,7 @@ function InstitutionalAdminTab({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Subtítulo Hero</label>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">Subtítulo de portada</label>
           <input
             value={form.heroSubtitle}
             onChange={(e) => setForm({ ...form, heroSubtitle: e.target.value })}
@@ -1304,6 +1304,18 @@ function InstitutionalAdminTab({
             className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
           />
         </div>
+      </div>
+
+      <div>
+        <label className="block text-xs font-semibold text-slate-700 mb-1">
+          Texto principal de portada (Inicio)
+        </label>
+        <textarea
+          rows={2}
+          value={form.heroDescription}
+          onChange={(e) => setForm({ ...form, heroDescription: e.target.value })}
+          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+        />
       </div>
 
       <div>
@@ -1346,8 +1358,11 @@ function InstitutionalAdminTab({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">
+            Email del Comité (donde llegan los mensajes del formulario)
+          </label>
           <input
+            type="email"
             value={form.contactEmail}
             onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
@@ -1358,6 +1373,23 @@ function InstitutionalAdminTab({
           <input
             value={form.contactPhone}
             onChange={(e) => setForm({ ...form, contactPhone: e.target.value })}
+            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">Instagram</label>
+          <input
+            value={form.contactInstagram}
+            onChange={(e) => setForm({ ...form, contactInstagram: e.target.value })}
+            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">Facebook</label>
+          <input
+            value={form.contactFacebook ?? ''}
+            onChange={(e) => setForm({ ...form, contactFacebook: e.target.value })}
+            placeholder="https://www.facebook.com/ucrtejedor"
             className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
           />
         </div>
@@ -1415,13 +1447,11 @@ function MessagesAndBackupTab({
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
-        <h2 className="text-lg font-bold text-slate-950">Respaldo y foto pública estática</h2>
+        <h2 className="text-lg font-bold text-slate-950">Copia de seguridad (Backup manual)</h2>
         <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">
-          Como el plan gratuito de Supabase no incluye copias automáticas y puede pausarse tras 7
-          días sin actividad, podés descargar acá el archivo completo{' '}
-          <code className="font-mono">published-snapshot.json</code> para guardar backup local o
-          reemplazar <code className="font-mono">public/data/published-snapshot.json</code> en el
-          repositorio.
+          Descargá en tu computadora un respaldo completo (presupuestos cargados, autoridades,
+          proyectos y textos) en un solo archivo <code className="font-mono">.json</code>, ya que el
+          plan gratuito de Supabase no hace copias de seguridad automáticas.
         </p>
         <div className="flex flex-wrap gap-3 pt-1">
           <button

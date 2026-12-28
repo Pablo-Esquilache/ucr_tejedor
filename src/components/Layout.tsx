@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { BarChart3, ExternalLink, Instagram, Lock, Menu, X } from 'lucide-react';
+import { BarChart3, ExternalLink, Facebook, Instagram, Lock, Menu, X } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 
 const NAV_LINKS = [
@@ -207,6 +207,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <Instagram className="w-4 h-4 text-red-400" />
                   @ucrtejedor en Instagram
                 </a>
+                {siteContent.contactFacebook && (
+                  <a
+                    href={siteContent.contactFacebook}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 hover:text-white transition-colors"
+                  >
+                    <Facebook className="w-4 h-4 text-red-400" />
+                    UCR Carlos Tejedor en Facebook
+                  </a>
+                )}
                 <a
                   href={siteContent.bolsaEmpleoUrl}
                   target="_blank"

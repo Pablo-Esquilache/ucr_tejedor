@@ -42,6 +42,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   contactEmail: 'ucrcarlostejedor@gmail.com',
   contactPhone: '',
   contactInstagram: 'https://www.instagram.com/ucrtejedor/',
+  contactFacebook: 'https://www.facebook.com/ucrtejedor',
   contactMapEmbedUrl:
     'https://www.google.com/maps?q=Carlos+Tejedor,+Provincia+de+Buenos+Aires&output=embed',
   updatedAt: new Date().toISOString(),

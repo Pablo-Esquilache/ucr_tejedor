@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Clock, Instagram, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { CheckCircle2, Clock, Facebook, Instagram, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import { submitContactMessage } from '../lib/repository';
 
@@ -33,14 +33,43 @@ export function ContactPage() {
     }
     setSubmitting(true);
     try {
-      await submitContactMessage({
+      const payload = {
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim(),
         locality,
         message: message.trim(),
         consentPrivacy: consent,
-      });
+      };
+      // 1. Save message to Supabase (always preserved in /admin)
+      await submitContactMessage(payload);
+
+      // 2. Send email directly to the configured committee email via FormSubmit AJAX
+      const targetEmail = siteContent.contactEmail?.trim();
+      if (targetEmail) {
+        try {
+          await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              _subject: `[Web UCR Carlos Tejedor] Nuevo mensaje de ${payload.name} (${payload.locality})`,
+              _replyto: payload.email,
+              _template: 'table',
+              Nombre: payload.name,
+              Email: payload.email,
+              Telefono: payload.phone || 'No informado',
+              Localidad: payload.locality,
+              Mensaje: payload.message,
+            }),
+          });
+        } catch {
+          // Non-blocking: message is already safely stored in Supabase
+        }
+      }
+
       setSent(true);
       setName('');
       setEmail('');
@@ -243,9 +272,22 @@ export function ContactPage() {
                   rel="noreferrer"
                   className="hover:text-[#C8102E] font-medium underline"
                 >
-                  @ucrtejedor
+                  @ucrtejedor (Instagram)
                 </a>
               </li>
+              {siteContent.contactFacebook && (
+                <li className="flex items-start gap-3">
+                  <Facebook className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0" />
+                  <a
+                    href={siteContent.contactFacebook}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#C8102E] font-medium underline"
+                  >
+                    UCR Carlos Tejedor (Facebook)
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
 
