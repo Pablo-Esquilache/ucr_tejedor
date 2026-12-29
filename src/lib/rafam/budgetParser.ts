@@ -71,6 +71,7 @@ export function round2(n: number): number {
 async function parseBudgetJurisdictionObject(bytes: Uint8Array): Promise<{
   areas: AreaBudget[];
   extraordinaryServicesBudget: number;
+  professionalServicesBudget: number;
   totalByInciso: Record<string, number>;
 }> {
   const { pages } = await readPdfPages(bytes);
@@ -102,6 +103,7 @@ async function parseBudgetJurisdictionObject(bytes: Uint8Array): Promise<{
   let curAct: ActAcc | null = null;
   let curInciso: string | null = null;
   let extraordinaryServicesBudget = 0;
+  let professionalServicesBudget = 0;
   const totalByInciso = emptyIncisoMap();
 
   const ensureArea = (code: string, name: string) => {
@@ -215,6 +217,9 @@ async function parseBudgetJurisdictionObject(bytes: Uint8Array): Promise<{
           if (incCode === '1' && subCode === '3') {
             extraordinaryServicesBudget = round2(extraordinaryServicesBudget + amount);
           }
+          if (incCode === '3' && subCode === '4') {
+            professionalServicesBudget = round2(professionalServicesBudget + amount);
+          }
         }
         continue;
       }
@@ -284,7 +289,7 @@ async function parseBudgetJurisdictionObject(bytes: Uint8Array): Promise<{
     });
   }
 
-  return { areas, extraordinaryServicesBudget, totalByInciso };
+  return { areas, extraordinaryServicesBudget, professionalServicesBudget, totalByInciso };
 }
 
 /**
@@ -788,6 +793,8 @@ export async function parseBudgetZip(
       totalPersonnelPaidInciso1: null,
       extraordinaryServicesBudget: round2(jurObjData?.extraordinaryServicesBudget ?? 0),
       extraordinaryServicesAccrued: null,
+      professionalServicesBudget: round2(jurObjData?.professionalServicesBudget ?? 0),
+      professionalServicesAccrued: null,
       shareOfTotalBudgetPct: totalApproved > 0 ? round2((inciso1Budget / totalApproved) * 100) : 0,
       byArea: form6Data?.byArea ?? [],
     },

@@ -425,5 +425,6 @@ export function buildStaffingWithExecution(
     totalPersonnelAccruedInciso1: inc1Exec ? inc1Exec.accrued : null,
     totalPersonnelPaidInciso1: inc1Exec ? inc1Exec.paid : null,
     extraordinaryServicesAccrued: exec ? exec.extraordinaryServicesAccrued : null,
+    professionalServicesAccrued: exec ? (exec.professionalServicesAccrued ?? null) : null,
   };
 }

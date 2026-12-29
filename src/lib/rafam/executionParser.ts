@@ -31,10 +31,12 @@ async function parseExpensesDetailPdf(
   byArea: QuarterlyExecution['byArea'];
   byInciso: QuarterlyExecution['byInciso'];
   extraordinaryServicesAccrued: number;
+  professionalServicesAccrued: number;
 }> {
   const byArea: QuarterlyExecution['byArea'] = {};
   const byInciso: QuarterlyExecution['byInciso'] = {};
   let extraordinaryServicesAccrued = 0;
+  let professionalServicesAccrued = 0;
 
   let curJurCode: string | null = null;
   let curProgCode: string | null = null;
@@ -188,6 +190,9 @@ async function parseExpensesDetailPdf(
             if (incCode === '1' && subCode === '3') {
               extraordinaryServicesAccrued = round2(extraordinaryServicesAccrued + triple.accrued);
             }
+            if (incCode === '3' && subCode === '4') {
+              professionalServicesAccrued = round2(professionalServicesAccrued + triple.accrued);
+            }
           }
         }
       }
@@ -219,6 +224,7 @@ async function parseExpensesDetailPdf(
     byArea,
     byInciso,
     extraordinaryServicesAccrued: round2(extraordinaryServicesAccrued),
+    professionalServicesAccrued: round2(professionalServicesAccrued),
   };
 }
 
@@ -675,6 +681,7 @@ export async function parseSefFiles(
       byArea: detailResult?.byArea ?? {},
       byInciso: detailResult?.byInciso ?? {},
       extraordinaryServicesAccrued: detailResult?.extraordinaryServicesAccrued ?? null,
+      professionalServicesAccrued: detailResult?.professionalServicesAccrued ?? null,
       resourcesByCode: resourcesResult?.resourcesByCode ?? {},
       sourceDocuments,
       warnings,

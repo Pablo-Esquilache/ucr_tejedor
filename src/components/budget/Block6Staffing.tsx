@@ -101,6 +101,46 @@ export function Block6Staffing({ budget, latestExec }: Props) {
         </div>
       </div>
 
+      {/* Salvedad explícita: Servicios técnicos y profesionales (Inciso 3.4) */}
+      <div className="bg-amber-50/70 rounded-2xl border border-amber-200/90 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-900">
+            <Info className="w-4 h-4 shrink-0" />
+            Salvedad importante: Servicios técnicos y profesionales (Inciso 3.4)
+          </div>
+          <p className="text-xs text-amber-950/90 leading-relaxed max-w-3xl">
+            El Inciso 1 (<strong>Gastos en personal</strong>) incluye únicamente planta permanente,
+            temporarios/mensualizados, horas extras y aportes patronales. <strong>No incluye</strong>{' '}
+            a los profesionales y técnicos contratados mediante facturación u honorarios (por
+            ejemplo médicos de guardia/especialistas y asesorías), que RAFAM imputa aparte dentro
+            del Inciso 3 (<em>Servicios no personales — Partida 3.4</em>).
+          </p>
+        </div>
+
+        {s.professionalServicesBudget && s.professionalServicesBudget > 0 ? (
+          <div className="flex items-center gap-5 shrink-0 bg-white rounded-xl border border-amber-200 px-4 py-3 text-xs tabular-nums">
+            <div>
+              <span className="block text-slate-500">Presupuestado (3.4)</span>
+              <strong className="text-base text-slate-950">
+                {formatArsMillions(s.professionalServicesBudget)}
+              </strong>
+              <span className="block text-[11px] text-slate-500">
+                {formatPct((s.professionalServicesBudget / budget.totalApproved) * 100)} del total
+              </span>
+            </div>
+            {s.professionalServicesAccrued !== null &&
+              s.professionalServicesAccrued !== undefined && (
+                <div className="pl-4 border-l border-amber-200">
+                  <span className="block text-slate-500">Devengado (3.4)</span>
+                  <strong className="text-base text-[#C8102E]">
+                    {formatArsMillions(s.professionalServicesAccrued)}
+                  </strong>
+                </div>
+              )}
+          </div>
+        ) : null}
+      </div>
+
       {/* Cargos por Secretaría */}
       {s.byArea.length > 0 && (
         <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">

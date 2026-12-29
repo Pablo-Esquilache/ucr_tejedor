@@ -29,6 +29,11 @@ export function HomePage() {
       ? (latestExec.totals.accrued / latestExec.totals.current) * 100
       : null;
 
+  const partialBalance =
+    latestExec && latestExec.resourcesTotals.collected > 0
+      ? latestExec.resourcesTotals.collected - latestExec.totals.accrued
+      : null;
+
   return (
     <div>
       {/* Hero Institucional con LOGO UCR y LOGO UCR 2 en grande */}
@@ -108,7 +113,7 @@ export function HomePage() {
           </div>
 
           {bundle ? (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-6">
               <div>
                 <p className="text-xs uppercase tracking-wider text-slate-400">
                   Presupuesto inicial {bundle.budget.year}
@@ -145,8 +150,40 @@ export function HomePage() {
                   {formatPct(bundle.budget.staffing.shareOfTotalBudgetPct)}
                 </p>
                 <p className="text-xs text-slate-400 mt-1">
-                  {bundle.budget.staffing.totalPositions} cargos de planta (Form. 6)
+                  {bundle.budget.staffing.totalPositions} cargos · Solo Inciso 1 (no incluye
+                  servicios técnicos y profesionales del Inciso 3)
                 </p>
+              </div>
+
+              <div>
+                <p className="text-xs uppercase tracking-wider text-slate-400">
+                  Resultado parcial (Superávit / Déficit)
+                </p>
+                {partialBalance !== null ? (
+                  <>
+                    <p
+                      className={`text-2xl sm:text-3xl font-extrabold tabular-nums mt-1 ${
+                        partialBalance >= 0 ? 'text-emerald-400' : 'text-red-400'
+                      }`}
+                    >
+                      {partialBalance >= 0 ? '+' : '−'}
+                      {formatArsMillions(Math.abs(partialBalance))}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">
+                      {partialBalance >= 0 ? 'Superávit parcial' : 'Déficit parcial'} · Recaudado
+                      vs. Devengado al {latestExec?.periodEnd}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-2xl sm:text-3xl font-extrabold tabular-nums mt-1 text-slate-400">
+                      Sin datos aún
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Se calcula al publicar el 1° trimestre
+                    </p>
+                  </>
+                )}
               </div>
             </div>
           ) : (

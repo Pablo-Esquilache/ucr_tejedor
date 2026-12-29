@@ -1,13 +1,32 @@
 import { useState } from 'react';
 import { CheckCircle2, ChevronDown, ChevronRight, Info } from 'lucide-react';
-import type { AreaBudget, ParsedBudgetYear, QuarterlyExecution } from '../../types/budget';
+import type {
+  ActivityBudget,
+  AreaBudget,
+  ParsedBudgetYear,
+  ProgramBudget,
+  QuarterlyExecution,
+} from '../../types/budget';
 import { buildAreasWithExecution } from '../../lib/rafam/analytics';
 import { formatArsMillions, formatPct } from '../../lib/format';
 import { norm } from '../../lib/rafam/pdfText';
+import { round2 } from '../../lib/rafam/budgetParser';
 
 interface Props {
   budget: ParsedBudgetYear;
   latestExec: QuarterlyExecution | null;
+}
+
+interface DisplayActivityRow {
+  key: string;
+  code?: string;
+  label: string;
+  approved: number;
+  current?: number;
+  accrued?: number;
+  isAdmin?: boolean;
+  isHighlight?: boolean;
+  orderHint?: number;
 }
 
 function isAdminActivity(name: string): boolean {
@@ -20,6 +39,292 @@ function formatActivityLabel(name: string): string {
     return 'Administración del área (sueldos y gastos generales)';
   }
   return name;
+}
+
+/**
+ * Group leaf activities cleanly per area & program while preserving 100% centavo-exact totals.
+ * Works dynamically across budget exercises (2026, 2027, 2028+) by matching normalized names/codes.
+ */
+function buildGroupedActivityRows(
+  areaCode: string,
+  prog: ProgramBudget,
+  hasExec: boolean,
+): DisplayActivityRow[] | null {
+  const realActs = prog.activities.filter((act) => !act.isSymbolic && act.approved > 0);
+
+  // Areas that stay fully collapsed at program level (no sub-activity list):
+  // - Concejo Deliberante (1110200000): unified single block
+  // - Seguridad (1110107000): unified Policía Comunal + unified Conducción y Gestión
+  // - Desarrollo Humano (1110105000): Conducción (01) and Promoción y Desarrollo Social (61) unified
+  if (areaCode === '1110200000') return null;
+  if (areaCode === '1110107000') return null;
+  if (areaCode === '1110105000' && (prog.code === '01' || prog.code === '61')) return null;
+
+  if (realActs.length <= 1) return null;
+
+  const bucketed = (classifier: (act: ActivityBudget) => {
+    key: string;
+    label: string;
+    isAdmin?: boolean;
+    isHighlight?: boolean;
+    orderHint: number;
+    keepCode?: boolean;
+  }): DisplayActivityRow[] => {
+    const map = new Map<string, DisplayActivityRow>();
+    for (const act of realActs) {
+      const info = classifier(act);
+      const existing = map.get(info.key);
+      if (existing) {
+        existing.approved = round2(existing.approved + act.approved);
+        if (hasExec) {
+          existing.current = round2((existing.current ?? 0) + (act.current ?? act.approved));
+          existing.accrued = round2((existing.accrued ?? 0) + (act.accrued ?? 0));
+        }
+      } else {
+        map.set(info.key, {
+          key: info.key,
+          code: info.keepCode ? act.code : undefined,
+          label: info.label,
+          approved: round2(act.approved),
+          current: hasExec ? round2(act.current ?? act.approved) : undefined,
+          accrued: hasExec ? round2(act.accrued ?? 0) : undefined,
+          isAdmin: info.isAdmin,
+          isHighlight: info.isHighlight,
+          orderHint: info.orderHint,
+        });
+      }
+    }
+    return Array.from(map.values()).sort(
+      (a, b) => (a.orderHint ?? 50) - (b.orderHint ?? 50) || b.approved - a.approved,
+    );
+  };
+
+  // Obras y Servicios Públicos (1110104000): unify items repeated across localidades
+  if (areaCode === '1110104000') {
+    if (prog.code === '01') {
+      return bucketed((act) => {
+        const na = norm(act.name);
+        if (na.includes('edificios publicos')) {
+          return {
+            key: 'edificios_publicos',
+            label: 'Edificios Públicos (todas las localidades)',
+            orderHint: 10,
+          };
+        }
+        if (na.includes('bloquera')) {
+          return {
+            key: 'bloqueras',
+            label: 'Bloqueras Municipales',
+            orderHint: 20,
+          };
+        }
+        if (isAdminActivity(act.name)) {
+          return {
+            key: act.code,
+            label: formatActivityLabel(act.name),
+            isAdmin: true,
+            orderHint: 90,
+            keepCode: true,
+          };
+        }
+        return { key: act.code, label: act.name, orderHint: 30, keepCode: true };
+      });
+    }
+    if (prog.code === '52') {
+      return bucketed((act) => {
+        const na = norm(act.name);
+        if (
+          na.includes('servicios urbanos de') ||
+          na.includes('colonia sere') ||
+          na.includes('timote') ||
+          na.includes('curaru')
+        ) {
+          return {
+            key: 'servicios_urbanos_localidades',
+            label: 'Servicios Urbanos en Localidades (Seré, Timote y Curarú)',
+            orderHint: 20,
+          };
+        }
+        if (isAdminActivity(act.name)) {
+          return {
+            key: act.code,
+            label: formatActivityLabel(act.name),
+            isAdmin: true,
+            orderHint: 90,
+            keepCode: true,
+          };
+        }
+        return { key: act.code, label: act.name, orderHint: 10, keepCode: true };
+      });
+    }
+  }
+
+  // Salud (1110108000): clean grouped view for Garré, Resano, and Atención de la Salud
+  if (areaCode === '1110108000') {
+    const np = norm(prog.name);
+    // Atención de la Salud (16): Unidades Sanitarias (all grouped) + Hogar San José + CAPS
+    if (prog.code === '16' || np.includes('atencion de la salud')) {
+      return bucketed((act) => {
+        const na = norm(act.name);
+        if (na.includes('hogar') && na.includes('san jose')) {
+          return { key: 'hogar_san_jose', label: 'Hogar de Ancianos San José', orderHint: 10, keepCode: true };
+        }
+        if (na.includes('atencion primaria') || na.includes('caps')) {
+          return {
+            key: 'caps',
+            label: 'Centro de Atención Primaria de la Salud (CAPS)',
+            orderHint: 20,
+            keepCode: true,
+          };
+        }
+        if (na.includes('unidad sanitaria') || na.includes('posta sanitaria')) {
+          return {
+            key: 'unidades_sanitarias',
+            label: 'Unidades Sanitarias (todas las localidades)',
+            orderHint: 30,
+          };
+        }
+        if (isAdminActivity(act.name)) {
+          return {
+            key: act.code,
+            label: formatActivityLabel(act.name),
+            isAdmin: true,
+            orderHint: 90,
+            keepCode: true,
+          };
+        }
+        return { key: act.code, label: act.name, orderHint: 40, keepCode: true };
+      });
+    }
+
+    // Hospital Garré (17) and Hospital Resano (18):
+    // Group clinical services into "Servicios médicos y asistenciales", keep Salud Mental,
+    // Mantenimiento, Estadística y facturación, and Administración del área y sueldos.
+    if (prog.code === '17' || prog.code === '18' || np.includes('garre') || np.includes('resano')) {
+      return bucketed((act) => {
+        const na = norm(act.name);
+        if (na.includes('salud mental')) {
+          return {
+            key: 'salud_mental',
+            label: 'Servicio de Salud Mental',
+            isHighlight: true,
+            orderHint: 15,
+            keepCode: true,
+          };
+        }
+        if (na.includes('mantenimiento') && na.includes('edificio')) {
+          return {
+            key: 'mantenimiento_edificio',
+            label: 'Mantenimiento y conservación del edificio',
+            orderHint: 30,
+            keepCode: true,
+          };
+        }
+        if (na.includes('estadistica') || na.includes('facturacion')) {
+          return {
+            key: 'estadistica_facturacion',
+            label: 'Estadística y facturación',
+            orderHint: 40,
+            keepCode: true,
+          };
+        }
+        if (isAdminActivity(act.name)) {
+          return {
+            key: 'admin_sueldos',
+            label: 'Administración del área y sueldos',
+            isAdmin: true,
+            orderHint: 90,
+            keepCode: true,
+          };
+        }
+        return {
+          key: 'servicios_medicos',
+          label: 'Servicios médicos y asistenciales (en general)',
+          orderHint: 10,
+        };
+      });
+    }
+  }
+
+  // Deportes, Cultura y Educación (1110109000): clean 4-5 lines each
+  if (areaCode === '1110109000') {
+    const np = norm(prog.name);
+    if (prog.code === '21' || np.includes('deporte')) {
+      return bucketed((act) => {
+        const na = norm(act.name);
+        if (na.includes('parque municipal')) {
+          return { key: 'parque_municipal', label: 'Parque Municipal', orderHint: 10, keepCode: true };
+        }
+        if (na.includes('juegos')) {
+          return { key: 'juegos_bonaerenses', label: 'Juegos Bonaerenses', orderHint: 30, keepCode: true };
+        }
+        if (isAdminActivity(act.name)) {
+          return {
+            key: 'admin_deporte',
+            label: 'Administración del área (sueldos y gastos generales)',
+            isAdmin: true,
+            orderHint: 90,
+            keepCode: true,
+          };
+        }
+        return {
+          key: 'actividades_deportivas',
+          label: 'Actividades Deportivas (todo el partido)',
+          orderHint: 20,
+        };
+      });
+    }
+
+    if (prog.code === '20' || np.includes('cultura')) {
+      return bucketed((act) => {
+        const na = norm(act.name);
+        if (na.includes('talleres')) {
+          return { key: 'talleres', label: 'Talleres Municipales', orderHint: 10, keepCode: true };
+        }
+        if (na.includes('teatro')) {
+          return { key: 'teatro', label: 'Teatro Español', orderHint: 15, keepCode: true };
+        }
+        if (na.includes('juegos')) {
+          return { key: 'juegos_cultura', label: 'Juegos Bonaerenses', orderHint: 30, keepCode: true };
+        }
+        if (na.includes('actividades culturales')) {
+          return {
+            key: 'actividades_culturales',
+            label: 'Actividades Culturales (todo el partido)',
+            orderHint: 20,
+          };
+        }
+        if (isAdminActivity(act.name)) {
+          return {
+            key: 'admin_cultura',
+            label: 'Administración del área (sueldos y gastos generales)',
+            isAdmin: true,
+            orderHint: 90,
+            keepCode: true,
+          };
+        }
+        return { key: act.code, label: act.name, orderHint: 25, keepCode: true };
+      });
+    }
+  }
+
+  // Default (Conducción Superior, Gobierno, Economía y Hacienda, Tres Algarrobos, Tercera Edad, Discapacidad, Polivalente)
+  return realActs
+    .map((act) => ({
+      key: act.code,
+      code: act.code,
+      label: formatActivityLabel(act.name),
+      approved: act.approved,
+      current: hasExec ? act.current : undefined,
+      accrued: hasExec ? act.accrued : undefined,
+      isAdmin: isAdminActivity(act.name),
+    }))
+    .sort((a, b) => {
+      const aAdm = a.isAdmin ? 1 : 0;
+      const bAdm = b.isAdmin ? 1 : 0;
+      if (aAdm !== bAdm) return aAdm - bAdm;
+      return b.approved - a.approved;
+    });
 }
 
 export function Block3Areas({ budget, latestExec }: Props) {
@@ -87,10 +392,10 @@ function AreaAccordionRow({
   onToggleSymbolic: () => void;
 }) {
   const denom = area.current && area.current > 0 ? area.current : area.approved;
-  const execPct = hasExec && area.accrued !== undefined && denom > 0 ? (area.accrued / denom) * 100 : null;
+  const execPct =
+    hasExec && area.accrued !== undefined && denom > 0 ? (area.accrued / denom) * 100 : null;
   const isHealth = area.jurisdictionCode === '1110108000' || norm(area.displayName).includes('salud');
-  const isSportsCulture =
-    area.jurisdictionCode === '1110109000' || norm(area.displayName).includes('cultura');
+  const isHcd = area.jurisdictionCode === '1110200000';
 
   // Sort programs: main operational programs first, Conducción / Administración last
   const sortedPrograms = [...area.programs].sort((a, b) => {
@@ -105,7 +410,7 @@ function AreaAccordionRow({
     p.activities.filter((act) => act.isSymbolic).map((act) => ({ progName: p.name, ...act })),
   );
 
-  // Detect Salud Mental activity dynamically inside Salud (works across 2026, 2027, etc.)
+  // Detect Salud Mental activity dynamically inside Salud
   const mentalHealthAct = isHealth
     ? area.programs
         .flatMap((p) => p.activities.map((a) => ({ progName: p.name, ...a })))
@@ -203,122 +508,98 @@ function AreaAccordionRow({
             </div>
           )}
 
-          {/* 1. Programs & Activities */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Programas y actividades del área
-            </h4>
+          {/* 1. Programs & Grouped Activities (skipped for HCD since it is unified in one block) */}
+          {!isHcd && (
             <div className="space-y-3">
-              {sortedPrograms.map((prog) => {
-                const realActs = prog.activities
-                  .filter((act) => !act.isSymbolic && act.approved > 0)
-                  .sort((a, b) => {
-                    const aAdm = isAdminActivity(a.name) ? 1 : 0;
-                    const bAdm = isAdminActivity(b.name) ? 1 : 0;
-                    if (aAdm !== bAdm) return aAdm - bAdm;
-                    return b.approved - a.approved;
-                  });
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Programas y actividades del área
+              </h4>
+              <div className="space-y-3">
+                {sortedPrograms.map((prog) => {
+                  const pDenom = prog.current && prog.current > 0 ? prog.current : prog.approved;
+                  const pPct =
+                    hasExec && prog.accrued !== undefined && pDenom > 0
+                      ? (prog.accrued / pDenom) * 100
+                      : null;
 
-                const pDenom = prog.current && prog.current > 0 ? prog.current : prog.approved;
-                const pPct =
-                  hasExec && prog.accrued !== undefined && pDenom > 0
-                    ? (prog.accrued / pDenom) * 100
-                    : null;
+                  const groupedRows = buildGroupedActivityRows(area.jurisdictionCode, prog, hasExec);
 
-                // Optional locality chips inside Cultura / Deporte (ONLY localities with real budget > $1.000)
-                const localityActs = isSportsCulture
-                  ? realActs.filter((a) => {
-                      const na = norm(a.name);
-                      return (
-                        na.includes('tejedor') ||
-                        na.includes('sere') ||
-                        na.includes('timote') ||
-                        na.includes('curaru')
-                      );
-                    })
-                  : [];
-
-                return (
-                  <div
-                    key={prog.code}
-                    className="bg-white rounded-xl border border-slate-200/90 p-4 space-y-2.5"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span className="text-xs font-mono text-slate-400 mr-2">Prog. {prog.code}</span>
-                        <span className="font-bold text-slate-900 text-sm">{prog.name}</span>
-                      </div>
-                      <div className="flex items-center gap-4 text-xs tabular-nums">
-                        <span className="text-slate-600">
-                          Presup.: <strong className="text-slate-900">{formatArsMillions(prog.approved)}</strong>
-                        </span>
-                        {hasExec && (
+                  return (
+                    <div
+                      key={prog.code}
+                      className="bg-white rounded-xl border border-slate-200/90 p-4 space-y-2.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span className="text-xs font-mono text-slate-400 mr-2">
+                            Prog. {prog.code}
+                          </span>
+                          <span className="font-bold text-slate-900 text-sm">{prog.name}</span>
+                        </div>
+                        <div className="flex items-center gap-4 text-xs tabular-nums">
                           <span className="text-slate-600">
-                            Dev.:{' '}
-                            <strong className="text-[#C8102E]">
-                              {formatArsMillions(prog.accrued ?? 0)}
-                            </strong>{' '}
-                            ({formatPct(pPct)})
+                            Presup.:{' '}
+                            <strong className="text-slate-900">
+                              {formatArsMillions(prog.approved)}
+                            </strong>
                           </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {localityActs.length > 0 && (
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {localityActs.map((la) => (
-                          <span
-                            key={la.code}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50/70 border border-red-200/60 text-[11px] text-slate-800"
-                          >
-                            <span className="font-semibold">{la.name}:</span>
-                            <span className="tabular-nums font-bold">
-                              {formatArsMillions(la.approved)}
+                          {hasExec && (
+                            <span className="text-slate-600">
+                              Dev.:{' '}
+                              <strong className="text-[#C8102E]">
+                                {formatArsMillions(prog.accrued ?? 0)}
+                              </strong>{' '}
+                              ({formatPct(pPct)})
                             </span>
-                          </span>
-                        ))}
+                          )}
+                        </div>
                       </div>
-                    )}
 
-                    {realActs.length > 1 && (
-                      <div className="divide-y divide-slate-100 border-t border-slate-100 pt-1">
-                        {realActs.map((act) => {
-                          const aDenom = act.current && act.current > 0 ? act.current : act.approved;
-                          const aPct =
-                            hasExec && act.accrued !== undefined && aDenom > 0
-                              ? (act.accrued / aDenom) * 100
-                              : null;
-                          return (
-                            <div
-                              key={act.code}
-                              className="py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs"
-                            >
-                              <span className="text-slate-700">
-                                <span className="font-mono text-[10px] text-slate-400 mr-1.5">
-                                  {act.code}
+                      {groupedRows && groupedRows.length > 0 && (
+                        <div className="divide-y divide-slate-100 border-t border-slate-100 pt-1">
+                          {groupedRows.map((row) => {
+                            const rDenom =
+                              row.current && row.current > 0 ? row.current : row.approved;
+                            const rPct =
+                              hasExec && row.accrued !== undefined && rDenom > 0
+                                ? (row.accrued / rDenom) * 100
+                                : null;
+                            return (
+                              <div
+                                key={row.key}
+                                className={`py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs ${
+                                  row.isHighlight ? 'font-semibold text-[#C8102E]' : 'text-slate-700'
+                                }`}
+                              >
+                                <span>
+                                  {row.code && (
+                                    <span className="font-mono text-[10px] text-slate-400 mr-1.5">
+                                      {row.code}
+                                    </span>
+                                  )}
+                                  {row.label}
                                 </span>
-                                {formatActivityLabel(act.name)}
-                              </span>
-                              <span className="tabular-nums text-slate-700">
-                                {formatArsMillions(act.approved)}
-                                {hasExec && (
-                                  <span className="ml-2 text-[#C8102E] font-semibold">
-                                    · Dev. {formatArsMillions(act.accrued ?? 0)} ({formatPct(aPct)})
-                                  </span>
-                                )}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                                <span className="tabular-nums text-slate-700">
+                                  {formatArsMillions(row.approved)}
+                                  {hasExec && (
+                                    <span className="ml-2 text-[#C8102E] font-semibold">
+                                      · Dev. {formatArsMillions(row.accrued ?? 0)} ({formatPct(rPct)})
+                                    </span>
+                                  )}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* 2. Breakdown by Inciso (En qué rubros gasta esta área) */}
+          {/* 2. Breakdown by Inciso */}
           <div className="space-y-2.5">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
               ¿En qué rubros principales gasta esta área? (Incisos RAFAM)

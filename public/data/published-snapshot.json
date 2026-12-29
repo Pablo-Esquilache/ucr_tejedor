@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T04:05:47.166Z",
+  "generatedAt": "2026-12-29T18:24:54.578Z",
   "siteContent": {
     "updatedAt": "2026-12-29T04:04:03.205Z",
     "contactEmail": "ucrcarlostejedor@gmail.com",
@@ -48,7 +48,7 @@
         "year": 2026,
         "status": "en_ejecucion",
         "statusDate": "2025-12-04",
-        "generatedAt": "2026-12-28T03:40:16.629Z",
+        "generatedAt": "2026-12-29T18:24:22.727Z",
         "totalApproved": 18690891290.22,
         "areasSum": 18690891290.22,
         "validationPassed": true,
@@ -6574,6 +6574,8 @@
           "totalPersonnelPaidInciso1": null,
           "extraordinaryServicesBudget": 3313101762.01,
           "extraordinaryServicesAccrued": null,
+          "professionalServicesBudget": 1180973510,
+          "professionalServicesAccrued": null,
           "shareOfTotalBudgetPct": 48.13,
           "byArea": [
             {
@@ -6630,10 +6632,10 @@
         },
         "sourceDocuments": [
           {
-            "filename": "Presupuesto de Gastos por Categoria Programatica 2026.pdf",
-            "reportType": "budget_programmatic",
-            "pages": 17,
-            "hash": "65470ee763f23c68"
+            "filename": "Calculo de Recursos por Rubro 2026.pdf",
+            "reportType": "budget_resources_rubro",
+            "pages": 4,
+            "hash": "d7f461bc0cf0a116"
           },
           {
             "filename": "Calculo de Recursos por Procedencia 2026.pdf",
@@ -6642,10 +6644,16 @@
             "hash": "8fa5030dd1385928"
           },
           {
-            "filename": "Calculo de Recursos por Rubro 2026.pdf",
-            "reportType": "budget_resources_rubro",
-            "pages": 4,
-            "hash": "d7f461bc0cf0a116"
+            "filename": "Presupuesto de Gastos por Categoria Programatica 2026.pdf",
+            "reportType": "budget_programmatic",
+            "pages": 17,
+            "hash": "65470ee763f23c68"
+          },
+          {
+            "filename": "Formulario 6_Recursos Humanos_Por Cargos_Por Jurisdiccion y Cargo 2026.pdf",
+            "reportType": "budget_form6_jurisdiction",
+            "pages": 11,
+            "hash": "023271a6c93ffe0b"
           },
           {
             "filename": "Formulario 12_Resumen de Gastos Por Inciso 2026.pdf",
@@ -6658,12 +6666,6 @@
             "reportType": "budget_jurisdiction_object",
             "pages": 64,
             "hash": "dbf992cc7e15187d"
-          },
-          {
-            "filename": "Formulario 6_Recursos Humanos_Por Cargos_Por Jurisdiccion y Cargo 2026.pdf",
-            "reportType": "budget_form6_jurisdiction",
-            "pages": 11,
-            "hash": "023271a6c93ffe0b"
           }
         ],
         "downloadableOrdinances": [
@@ -6688,7 +6690,7 @@
           "label": "2° Trimestre (1° Semestre)",
           "periodStart": "02/01/2026",
           "periodEnd": "30/06/2026",
-          "syncedAt": "2026-12-28T03:40:21.588Z",
+          "syncedAt": "2026-12-29T18:24:27.947Z",
           "syncSource": "manual_upload",
           "sourceHash": "39c8f681-4d5dbd00-53fef56f-590f9685-c30e69d0-e3a6cfb6-e94cbcb7",
           "totals": {
@@ -9248,6 +9250,7 @@
             }
           },
           "extraordinaryServicesAccrued": 1646044111.26,
+          "professionalServicesAccrued": 865803817.33,
           "resourcesByCode": {
             "1140100": {
               "name": "Coparticipación Pcial. de Impuesto",
@@ -10317,7 +10320,7 @@
           "label": "3° Trimestre",
           "periodStart": "02/01/2026",
           "periodEnd": "30/09/2026",
-          "syncedAt": "2026-12-28T03:40:26.225Z",
+          "syncedAt": "2026-12-29T18:24:32.456Z",
           "syncSource": "manual_upload",
           "sourceHash": "4bbb6801-686976b1-9e7dc003-e9c03935-f94bac9d-ffb898f4",
           "totals": {
@@ -12901,6 +12904,7 @@
             }
           },
           "extraordinaryServicesAccrued": 2607301325.24,
+          "professionalServicesAccrued": 1520539892.37,
           "resourcesByCode": {
             "1140100": {
               "name": "Coparticipación Pcial. de Impuesto",

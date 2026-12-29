@@ -150,6 +150,8 @@ export interface StaffingSummary {
   totalPersonnelPaidInciso1: number | null;
   extraordinaryServicesBudget: number;
   extraordinaryServicesAccrued: number | null;
+  professionalServicesBudget?: number;
+  professionalServicesAccrued?: number | null;
   shareOfTotalBudgetPct: number;
   byArea: StaffingByArea[];
 }
@@ -281,6 +283,7 @@ export interface QuarterlyExecution {
     }
   >;
   extraordinaryServicesAccrued: number | null;
+  professionalServicesAccrued?: number | null;
   resourcesByCode: Record<
     string,
     {

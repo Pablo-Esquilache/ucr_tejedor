@@ -177,34 +177,34 @@ export function Block1Overview({ bundle, latestExec }: Props) {
           )}
         </div>
 
-        {/* Card 4: Pagado, pendiente y Deuda Flotante oficial */}
+        {/* Card 4: Deuda Flotante (prioridad visual) + Devengado pend. pago, Pagado y Deuda consolidada */}
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Pagado y deuda pendiente
+            Deuda flotante (corto plazo)
           </p>
           {latestExec && paid !== null ? (
             <>
-              <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
-                {formatArsMillions(paid)}
+              <p className="text-2xl font-extrabold text-amber-700 tabular-nums">
+                {formatArsMillions(
+                  latestExec.debt.floatingDebtOfficial ?? latestExec.totals.unpaidAccrued,
+                )}
               </p>
-              <div className="space-y-1 pt-1 border-t border-slate-100 text-xs">
+              <div className="space-y-1 pt-1.5 border-t border-slate-100 text-xs">
                 <div className="flex justify-between gap-2">
                   <span className="text-slate-500">Devengado pend. pago:</span>
-                  <span className="font-semibold text-amber-700 tabular-nums">
+                  <span className="font-semibold text-slate-900 tabular-nums">
                     {formatArsMillions(latestExec.totals.unpaidAccrued)}
                   </span>
                 </div>
-                {latestExec.debt.floatingDebtOfficial !== null && (
-                  <div className="flex justify-between gap-2">
-                    <span className="text-slate-500">Deuda flotante (Stock):</span>
-                    <span className="font-semibold text-slate-900 tabular-nums">
-                      {formatArsMillions(latestExec.debt.floatingDebtOfficial)}
-                    </span>
-                  </div>
-                )}
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500">Pagado acumulado:</span>
+                  <span className="font-medium text-slate-700 tabular-nums">
+                    {formatArsMillions(paid)}
+                  </span>
+                </div>
                 {latestExec.debt.consolidatedTotal !== null && (
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-500">Deuda consolidada:</span>
+                    <span className="text-slate-500">Deuda consolidada (largo plazo):</span>
                     <span className="font-medium text-slate-700 tabular-nums">
                       {formatArsMillions(latestExec.debt.consolidatedTotal)}
                     </span>
@@ -215,7 +215,7 @@ export function Block1Overview({ bundle, latestExec }: Props) {
           ) : (
             <div className="pt-2 text-sm font-medium text-slate-500 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-slate-400 shrink-0" />
-              Sin datos de pagos publicados aún
+              Sin datos de deuda publicados aún
             </div>
           )}
         </div>
