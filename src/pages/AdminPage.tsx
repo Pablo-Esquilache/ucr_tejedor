@@ -1340,6 +1340,42 @@ function InstitutionalAdminTab({
         />
       </div>
 
+      <div className="space-y-3 pt-2 border-t border-slate-100">
+        <h3 className="text-sm font-bold text-slate-900">
+          Tarjetas de "Nuestros ejes de trabajo" (Quiénes Somos)
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {form.quienesSomosValues.map((val, idx) => (
+            <div
+              key={idx}
+              className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2"
+            >
+              <input
+                value={val.title}
+                onChange={(e) => {
+                  const next = [...form.quienesSomosValues];
+                  next[idx] = { ...next[idx], title: e.target.value };
+                  setForm({ ...form, quienesSomosValues: next });
+                }}
+                placeholder={`Título eje ${idx + 1}`}
+                className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold"
+              />
+              <textarea
+                rows={3}
+                value={val.description}
+                onChange={(e) => {
+                  const next = [...form.quienesSomosValues];
+                  next[idx] = { ...next[idx], description: e.target.value };
+                  setForm({ ...form, quienesSomosValues: next });
+                }}
+                placeholder={`Descripción eje ${idx + 1}`}
+                className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">Dirección del Comité</label>

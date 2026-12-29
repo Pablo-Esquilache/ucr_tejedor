@@ -1,43 +1,44 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T03:40:26.225Z",
+  "generatedAt": "2026-12-29T04:05:47.166Z",
   "siteContent": {
+    "updatedAt": "2026-12-29T04:04:03.205Z",
+    "contactEmail": "ucrcarlostejedor@gmail.com",
+    "contactHours": "A completar desde el panel de administración",
+    "contactPhone": "",
+    "heroSubtitle": "Comité de Distrito",
     "committeeName": "Unión Cívica Radical — Partido de Carlos Tejedor",
-    "heroSubtitle": "Comité de Distrito · Transparencia, trabajo y compromiso local",
-    "heroDescription": "Acompañamos a cada vecino de Carlos Tejedor, Tres Algarrobos, Colonia Seré, Timote y Curarú con control responsable de las cuentas públicas, proyectos concretos en el Concejo Deliberante y herramientas abiertas para la comunidad.",
     "bolsaEmpleoUrl": "https://bolsaempleotejedor.netlify.app/",
-    "bolsaEmpleoDescription": "La plataforma simple y directa impulsada por el Comité para conectar vecinos que buscan empleo con comercios, empresas y productores locales.",
-    "quienesSomosIntro": "El Comité de la Unión Cívica Radical del Partido de Carlos Tejedor es un espacio abierto de participación ciudadana, defensa de la democracia y construcción de propuestas concretas para el desarrollo de nuestro distrito.",
+    "contactAddress": "Comité de Distrito UCR — Alem 133 - Carlos Tejedor, Provincia de Buenos Aires",
+    "contactFacebook": "https://www.facebook.com/ucrtejedor",
+    "heroDescription": "Acompañamos a cada vecino del distrito. Somos un espacio abierto que, con honestidad y vocación de servicio, trabaja todos los días desde el Comité, el Concejo Deliberante y el Consejo Escolar: no solo escuchando y proponiendo soluciones reales a los problemas de los habitantes de Carlos Tejedor, Tres Algarrobos, Colonia Seré, Timote y Curarú, sino también realizando un control responsable de las cuentas públicas.",
+    "contactInstagram": "https://www.instagram.com/ucrtejedor/",
     "quienesSomosBody": [
-      "Con presencia activa en la ciudad cabecera y en las localidades de Tres Algarrobos, Colonia Seré, Timote y Curarú, trabajamos convencidos de que la política cobra sentido cuando escucha, controla con seriedad y ofrece soluciones reales a los problemas cotidianos de la comunidad.",
-      "Desde el Honorable Concejo Deliberante y el Comité de Distrito impulsamos iniciativas vinculadas a la transparencia del presupuesto municipal, la jerarquización y mantenimiento de la red vial rural, la simplificación tributaria para fortalecer a comerciantes y productores, y el acceso al empleo local a través de nuestra Bolsa de Empleo.",
-      "Inspirados en los valores históricos del radicalismo y el legado democrático de Raúl Alfonsín, creemos en instituciones fuertes, cuentas claras y diálogo permanente con cada vecino y vecina del partido."
+      "Nos inspiran los valores que siempre defendió el radicalismo: la sensibilidad social y la cercanía con la gente de Hipólito Yrigoyen, la austeridad y la decencia en el manejo de lo público de Arturo Illia, y la convicción democrática y el respeto por el diálogo de Raúl Alfonsín. No los tomamos como una bandera lejana, sino como la manera en que elegimos trabajar todos los días en nuestro partido.",
+      "Ese compromiso es siempre el mismo, más allá del lugar que nos toque ocupar. A lo largo de los años demostramos que administrar con austeridad, eficiencia y cuentas claras permite cuidar lo que de verdad importa en el distrito: el salario de los empleados municipales, el buen estado de los caminos rurales, una salud pública que responda cuando un vecino la necesita y el acompañamiento real a los productores rurales y comerciantes que sostienen el trabajo local.",
+      "Con esa misma responsabilidad seguimos trabajando hoy desde el Comité, el Concejo Deliberante y el Consejo Escolar: controlando con seriedad cómo se usan los recursos de todos, escuchando a cada sector y acercando propuestas concretas para quienes viven en Carlos Tejedor, Tres Algarrobos, Colonia Seré, Timote y Curarú."
     ],
+    "quienesSomosIntro": "El Comité de la Unión Cívica Radical de Carlos Tejedor es un espacio abierto a cada vecino, enfocado en transformar las inquietudes de la comunidad en propuestas y soluciones concretas para todo el distrito.",
+    "contactMapEmbedUrl": "https://www.google.com/maps?q=Carlos+Tejedor,+Provincia+de+Buenos+Aires&output=embed",
     "quienesSomosValues": [
       {
-        "title": "Cuentas claras y control público",
-        "description": "Publicamos y analizamos el presupuesto municipal y su ejecución trimestral sobre documentación oficial de RAFAM para que cualquier vecino pueda seguir el destino de cada peso."
+        "title": "Cercanía con quienes más lo necesitan",
+        "description": "Defendemos la inclusión, la igualdad de oportunidades y el acompañamiento a las personas vulnerables y a las minorías, dando voz y representación a cada sector de la comunidad."
       },
       {
-        "title": "Presencia en todo el partido",
-        "description": "Trabajamos con la mirada puesta en cada localidad: Carlos Tejedor, Tres Algarrobos, Colonia Seré, Timote y Curarú, defendiendo servicios y caminos rurales en condiciones."
+        "title": "Democracia y participación interna",
+        "description": "Creemos en un partido vivo, con puertas abiertas, debate plural y decisiones democráticas donde cada afiliado y vecino pueda participar, opinar y construir."
       },
       {
-        "title": "Impulso a la producción y el empleo",
-        "description": "Promovemos reglas tributarias simples que incentiven la actividad privada y herramientas concretas como la Bolsa de Empleo de Carlos Tejedor."
+        "title": "Presencia en todo el distrito",
+        "description": "Representamos a cada localidad y a quienes impulsan la vida cotidiana del partido —trabajadores, productores y comerciantes— con la misma dedicación en todo el territorio."
       },
       {
-        "title": "Democracia e institucionalidad",
-        "description": "Sostenemos el debate respetuoso, la división de poderes y la participación abierta como pilares para construir un distrito con futuro."
+        "title": "Propuestas concretas y responsabilidad pública",
+        "description": "Trabajamos con seriedad, austeridad y escucha activa para transformar las inquietudes de la comunidad en soluciones reales y duraderas."
       }
     ],
-    "contactAddress": "Comité de Distrito UCR — Carlos Tejedor, Provincia de Buenos Aires",
-    "contactHours": "A completar desde el panel de administración",
-    "contactEmail": "ucrcarlostejedor@gmail.com",
-    "contactPhone": "",
-    "contactInstagram": "https://www.instagram.com/ucrtejedor/",
-    "contactMapEmbedUrl": "https://www.google.com/maps?q=Carlos+Tejedor,+Provincia+de+Buenos+Aires&output=embed",
-    "updatedAt": "2026-12-28T03:40:14.990Z"
+    "bolsaEmpleoDescription": "La plataforma simple y directa impulsada por el Comité para conectar vecinos que buscan empleo con comercios, empresas y productores locales."
   },
   "authorities": [],
   "projects": [],

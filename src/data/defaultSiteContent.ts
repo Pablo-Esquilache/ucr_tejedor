@@ -17,24 +17,24 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   ],
   quienesSomosValues: [
     {
-      title: 'Cuentas claras y control público',
+      title: 'Cercanía con quienes más lo necesitan',
       description:
-        'Publicamos y analizamos el presupuesto municipal y su ejecución trimestral sobre documentación oficial de RAFAM para que cualquier vecino pueda seguir el destino de cada peso.',
+        'Defendemos la inclusión, la igualdad de oportunidades y el acompañamiento a las personas vulnerables y a las minorías, dando voz y representación a cada sector de la comunidad.',
     },
     {
-      title: 'Presencia en todo el partido',
+      title: 'Democracia y participación interna',
       description:
-        'Trabajamos con la mirada puesta en cada localidad: Carlos Tejedor, Tres Algarrobos, Colonia Seré, Timote y Curarú, defendiendo servicios y caminos rurales en condiciones.',
+        'Creemos en un partido vivo, con puertas abiertas, debate plural y decisiones democráticas donde cada afiliado y vecino pueda participar, opinar y construir.',
     },
     {
-      title: 'Impulso a la producción y el empleo',
+      title: 'Presencia en todo el distrito',
       description:
-        'Promovemos reglas tributarias simples que incentiven la actividad privada y herramientas concretas como la Bolsa de Empleo de Carlos Tejedor.',
+        'Representamos a cada localidad y a quienes impulsan la vida cotidiana del partido —trabajadores, productores y comerciantes— con la misma dedicación en todo el territorio.',
     },
     {
-      title: 'Democracia e institucionalidad',
+      title: 'Propuestas concretas y responsabilidad pública',
       description:
-        'Sostenemos el debate respetuoso, la división de poderes y la participación abierta como pilares para construir un distrito con futuro.',
+        'Trabajamos con seriedad, austeridad y escucha activa para transformar las inquietudes de la comunidad en soluciones reales y duraderas.',
     },
   ],
   contactAddress: 'Comité de Distrito UCR — Carlos Tejedor, Provincia de Buenos Aires',
