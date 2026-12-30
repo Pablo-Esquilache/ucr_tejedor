@@ -38,7 +38,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     },
   ],
   contactAddress: 'Comité de Distrito UCR — Carlos Tejedor, Provincia de Buenos Aires',
-  contactHours: 'A completar desde el panel de administración',
+  contactHours: '',
   contactEmail: 'ucrcarlostejedor@gmail.com',
   contactPhone: '',
   contactInstagram: 'https://www.instagram.com/ucrtejedor/',

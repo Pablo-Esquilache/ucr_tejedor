@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom';
-import { Landmark, Settings, User, Users } from 'lucide-react';
+import { Landmark, User, Users } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 
 interface AuthoritiesPageProps {
@@ -35,20 +34,11 @@ export function AuthoritiesPage({ category }: AuthoritiesPageProps) {
           <div className="w-12 h-12 mx-auto rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center">
             {isMesa ? <Users className="w-6 h-6" /> : <Landmark className="w-6 h-6" />}
           </div>
-          <h2 className="text-lg font-bold text-slate-900">Nómina lista para completar</h2>
+          <h2 className="text-lg font-bold text-slate-900">Nómina en actualización</h2>
           <p className="text-sm text-slate-600 max-w-md mx-auto">
-            Los integrantes de {isMesa ? 'la Mesa Directiva' : 'el Bloque de Concejales'} se cargan
-            y actualizan directamente desde el panel de administración.
+            Próximamente publicaremos aquí la nómina completa de integrantes de{' '}
+            {isMesa ? 'la Mesa Directiva del Comité' : 'el Bloque de Concejales'}.
           </p>
-          <div className="pt-2">
-            <Link
-              to="/admin"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
-            >
-              <Settings className="w-3.5 h-3.5" />
-              Cargar desde el Panel Admin
-            </Link>
-          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

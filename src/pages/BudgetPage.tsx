@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   BarChart3,
   Calendar,
@@ -7,7 +6,6 @@ import {
   Clock,
   ExternalLink,
   FileText,
-  Settings,
 } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import { budgetStatusLabel, formatShortDate } from '../lib/format';
@@ -52,16 +50,9 @@ export function BudgetPage() {
             Observatorio de Presupuesto Municipal
           </h1>
           <p className="text-sm text-slate-600 max-w-md mx-auto">
-            Todavía no hay ningún ejercicio cargado. Ingresá al panel de administración y arrastrá
-            el archivo ZIP del Presupuesto RAFAM para publicar los gráficos automáticamente.
+            Próximamente estarán disponibles los datos y gráficos del ejercicio presupuestario
+            municipal.
           </p>
-          <Link
-            to="/admin"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C8102E] text-white text-sm font-semibold hover:bg-[#A60D26]"
-          >
-            <Settings className="w-4 h-4" />
-            Ir al Panel Admin
-          </Link>
         </div>
       </div>
     );

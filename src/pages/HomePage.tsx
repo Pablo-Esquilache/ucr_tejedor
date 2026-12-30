@@ -188,8 +188,8 @@ export function HomePage() {
             </div>
           ) : (
             <p className="pt-5 text-sm text-slate-300">
-              Todavía no se publicó ningún ejercicio presupuestario. Ingresá al panel de
-              administración para subir el archivo ZIP del presupuesto municipal.
+              Próximamente estarán disponibles los datos y gráficos del ejercicio presupuestario
+              municipal.
             </p>
           )}
         </div>

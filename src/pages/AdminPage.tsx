@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   CheckCircle2,
   Download,
+  ExternalLink,
   FileArchive,
   FileText,
   Globe,
@@ -18,6 +20,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
+import { useAdminAuth } from '../context/AdminAuthContext';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
   clearLocalOverride,
@@ -42,9 +45,7 @@ type AdminTab = 'budgets' | 'balances' | 'authorities' | 'projects' | 'instituti
 
 export function AdminPage() {
   const { snapshot, setSnapshot, sourceMode, refresh } = useSiteData();
-  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
-  const [isAdminVerified, setIsAdminVerified] = useState(false);
-  const [authChecking, setAuthChecking] = useState(true);
+  const { isAdmin, email: sessionEmail, checking: authChecking, refreshAuth, signOut } = useAdminAuth();
   const [localPreviewMode, setLocalPreviewMode] = useState(false);
 
   // Login form
@@ -60,27 +61,6 @@ export function AdminPage() {
     setToast({ type, msg });
     setTimeout(() => setToast(null), 6000);
   };
-
-  useEffect(() => {
-    async function checkAuth() {
-      if (!isSupabaseConfigured || !supabase) {
-        setAuthChecking(false);
-        return;
-      }
-      const { data } = await supabase.auth.getUser();
-      if (data.user) {
-        setSessionEmail(data.user.email ?? null);
-        const { data: adminRow } = await supabase
-          .from('admin_users')
-          .select('role')
-          .eq('user_id', data.user.id)
-          .maybeSingle();
-        setIsAdminVerified(Boolean(adminRow));
-      }
-      setAuthChecking(false);
-    }
-    void checkAuth();
-  }, []);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -104,8 +84,7 @@ export function AdminPage() {
           'Tu cuenta no figura en la tabla admin_users. Agregá tu user_id en Supabase.',
         );
       }
-      setSessionEmail(data.user.email ?? null);
-      setIsAdminVerified(true);
+      await refreshAuth();
     } catch (err) {
       setLoginError((err as Error).message);
     } finally {
@@ -114,67 +93,74 @@ export function AdminPage() {
   }
 
   async function handleLogout() {
-    if (supabase) await supabase.auth.signOut();
-    setSessionEmail(null);
-    setIsAdminVerified(false);
+    await signOut();
     setLocalPreviewMode(false);
   }
 
   if (authChecking) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-20 text-center text-slate-500">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500">
         Verificando sesión...
       </div>
     );
   }
 
-  // Gate: require Supabase Admin auth when configured, or explicit local preview mode when unconfigured
-  if (isSupabaseConfigured && !isAdminVerified) {
+  // Gate: require Supabase Admin auth when configured, or explicit local preview mode in DEV only
+  if (isSupabaseConfigured && !isAdmin) {
     return (
-      <div className="max-w-md mx-auto px-4 py-16">
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm space-y-6">
-          <div className="text-center space-y-2">
-            <img src="/logos/logo-ucr-3.svg" alt="UCR" className="w-12 h-12 mx-auto" />
-            <h1 className="text-2xl font-bold text-slate-950">Panel de Administración</h1>
-            <p className="text-xs text-slate-500">
-              Acceso exclusivo para cuentas autorizadas del Comité UCR Carlos Tejedor.
-            </p>
-          </div>
+      <div className="min-h-screen bg-slate-50 flex flex-col">
+        <div className="h-1.5 bg-[#C8102E] w-full" />
+        <div className="max-w-md w-full mx-auto px-4 py-16">
+          <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm space-y-6">
+            <div className="text-center space-y-2">
+              <img src="/logos/logo-ucr-3.svg" alt="UCR" className="w-12 h-12 mx-auto" />
+              <h1 className="text-2xl font-bold text-slate-950">Panel de Administración</h1>
+              <p className="text-xs text-slate-500">
+                Acceso exclusivo para cuentas autorizadas del Comité UCR Carlos Tejedor.
+              </p>
+            </div>
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Email</label>
-              <input
-                type="email"
-                required
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#C8102E]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
-              <input
-                type="password"
-                required
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#C8102E]"
-              />
-            </div>
-            {loginError && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
-                {loginError}
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                <input
+                  type="email"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#C8102E]"
+                />
               </div>
-            )}
-            <button
-              type="submit"
-              disabled={loggingIn}
-              className="w-full py-2.5 rounded-xl bg-[#C8102E] text-white text-sm font-semibold hover:bg-[#A60D26] disabled:opacity-60"
-            >
-              {loggingIn ? 'Ingresando...' : 'Iniciar sesión'}
-            </button>
-          </form>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
+                <input
+                  type="password"
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#C8102E]"
+                />
+              </div>
+              {loginError && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+                  {loginError}
+                </div>
+              )}
+              <button
+                type="submit"
+                disabled={loggingIn}
+                className="w-full py-2.5 rounded-xl bg-[#C8102E] text-white text-sm font-semibold hover:bg-[#A60D26] disabled:opacity-60"
+              >
+                {loggingIn ? 'Ingresando...' : 'Iniciar sesión'}
+              </button>
+            </form>
+
+            <div className="pt-2 border-t border-slate-100 text-center">
+              <Link to="/" className="text-xs font-medium text-slate-500 hover:text-slate-800">
+                ← Volver al sitio público
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -238,38 +224,54 @@ export function AdminPage() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#C8102E]" />
-            <h1 className="text-xl font-bold text-slate-950">Panel de Administración</h1>
-            <span
-              className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                isSupabaseConfigured
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : 'bg-amber-50 text-amber-800 border border-amber-200'
-              }`}
-            >
-              {isSupabaseConfigured ? `Supabase en vivo (${sessionEmail})` : `Prueba local (${sourceMode})`}
-            </span>
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      <div className="h-1.5 bg-[#C8102E] w-full" />
+      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        {/* Dedicated Admin Header */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <img src="/logos/logo-ucr-3.svg" alt="UCR" className="w-10 h-10 shrink-0" />
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-[#C8102E]" />
+                <h1 className="text-xl font-bold text-slate-950">Panel de Administración</h1>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                    isSupabaseConfigured
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-amber-50 text-amber-800 border border-amber-200'
+                  }`}
+                >
+                  {isSupabaseConfigured
+                    ? `Supabase en vivo (${sessionEmail})`
+                    : `Prueba local (${sourceMode})`}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                Subí archivos ZIP de RAFAM, sincronizá balances de carlostejedor.gob.ar y editá el
+                contenido institucional.
+              </p>
+            </div>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Subí archivos ZIP de RAFAM, sincronizá balances de carlostejedor.gob.ar y editá el
-            contenido institucional.
-          </p>
-        </div>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 self-start sm:self-auto"
-        >
-          <LogOut className="w-3.5 h-3.5" />
-          Salir
-        </button>
-      </div>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Ver sitio público
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Salir
+            </button>
+          </div>
+        </div>
 
       {toast && (
         <div
@@ -350,6 +352,7 @@ export function AdminPage() {
           notify={notify}
         />
       )}
+      </div>
     </div>
   );
 }

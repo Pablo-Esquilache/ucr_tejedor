@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Calendar, Download, FileText, Search, Settings } from 'lucide-react';
+import { Calendar, Download, FileText, Search } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import { formatShortDate } from '../lib/format';
 
@@ -80,20 +79,11 @@ export function ProjectsPage() {
           <div className="w-12 h-12 mx-auto rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center">
             <FileText className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-bold text-slate-900">Sección lista para publicar proyectos</h2>
+          <h2 className="text-lg font-bold text-slate-900">Proyectos e iniciativas</h2>
           <p className="text-sm text-slate-600 max-w-md mx-auto">
-            Desde el panel de administración podés cargar cada proyecto con su resumen, categoría y
-            archivo PDF para que los vecinos puedan leerlo o descargarlo.
+            Próximamente publicaremos aquí las ordenanzas, resoluciones e iniciativas del bloque
+            para su lectura y descarga en formato PDF.
           </p>
-          <div className="pt-2">
-            <Link
-              to="/admin"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
-            >
-              <Settings className="w-3.5 h-3.5" />
-              Subir proyectos en el Admin
-            </Link>
-          </div>
         </div>
       ) : filtered.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-600">

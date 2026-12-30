@@ -62,13 +62,15 @@ function buildGroupedActivityRows(
     (act) => !isEffectivelySymbolic(act) && (act.approved > 0 || (act.accrued ?? 0) > 0),
   );
 
-  // Areas that stay fully collapsed at program level (no sub-activity list):
+  // Areas/programs that stay fully collapsed at program level (no sub-activity list):
   // - Concejo Deliberante (1110200000): unified single block
-  // - Seguridad (1110107000): unified Policía Comunal + unified Conducción y Gestión
+  // - Seguridad (1110107000): unified Conducción y Gestión + unified Policía Comunal
   // - Desarrollo Humano (1110105000): Conducción (01) and Promoción y Desarrollo Social (61) unified
+  // - Obras Públicas (1110104000): Ejecución de Proyecto de Inversión (51) unified
   if (areaCode === '1110200000') return null;
   if (areaCode === '1110107000') return null;
   if (areaCode === '1110105000' && (prog.code === '01' || prog.code === '61')) return null;
+  if (areaCode === '1110104000' && prog.code === '51') return null;
 
   if (realActs.length <= 1) return null;
 
@@ -108,6 +110,54 @@ function buildGroupedActivityRows(
       (a, b) => (a.orderHint ?? 50) - (b.orderHint ?? 50) || b.approved - a.approved,
     );
   };
+
+  // Conducción Superior (1110101000): group the 3 Presupuestos Participativos into one row
+  if (areaCode === '1110101000') {
+    return bucketed((act) => {
+      const na = norm(act.name);
+      if (na.includes('presupuesto participativo')) {
+        return {
+          key: 'presupuestos_participativos',
+          label: 'Presupuestos Participativos (Seré, Timote y Curarú)',
+          orderHint: 15,
+        };
+      }
+      if (isAdminActivity(act.name)) {
+        return {
+          key: act.code,
+          label: formatActivityLabel(act.name),
+          isAdmin: true,
+          orderHint: 90,
+          keepCode: true,
+        };
+      }
+      return { key: act.code, label: act.name, orderHint: 25, keepCode: true };
+    });
+  }
+
+  // Secretaría de Gobierno (1110102000): in Conducción y Gestión (01), group the 3 Delegaciones
+  if (areaCode === '1110102000' && prog.code === '01') {
+    return bucketed((act) => {
+      const na = norm(act.name);
+      if (na.includes('delegacion de') || (na.includes('administracion') && na.includes('delegacion'))) {
+        return {
+          key: 'admin_delegaciones',
+          label: 'Administración de Delegaciones (Seré, Timote y Curarú)',
+          orderHint: 15,
+        };
+      }
+      if (isAdminActivity(act.name)) {
+        return {
+          key: act.code,
+          label: formatActivityLabel(act.name),
+          isAdmin: true,
+          orderHint: 90,
+          keepCode: true,
+        };
+      }
+      return { key: act.code, label: act.name, orderHint: 25, keepCode: true };
+    });
+  }
 
   // Obras y Servicios Públicos (1110104000): unify items repeated across localidades
   if (areaCode === '1110104000') {
@@ -414,11 +464,12 @@ function AreaAccordionRow({
   const isHealth = area.jurisdictionCode === '1110108000' || norm(area.displayName).includes('salud');
   const isHcd = area.jurisdictionCode === '1110200000';
 
-  // Sort programs: main operational programs first, Conducción / Administración last
+  // Sort programs: ALWAYS place Conducción y Gestión (Prog. 01) FIRST at the top in every area,
+  // followed by the remaining operational programs ordered by budget descending.
   const sortedPrograms = [...area.programs].sort((a, b) => {
-    const aAdmin = isAdminActivity(a.name) ? 1 : 0;
-    const bAdmin = isAdminActivity(b.name) ? 1 : 0;
-    if (aAdmin !== bAdmin) return aAdmin - bAdmin;
+    const aFirst = a.code === '01' || norm(a.name).includes('conduccion y gestion') ? 0 : 1;
+    const bFirst = b.code === '01' || norm(b.name).includes('conduccion y gestion') ? 0 : 1;
+    if (aFirst !== bFirst) return aFirst - bFirst;
     return b.approved - a.approved;
   });
 

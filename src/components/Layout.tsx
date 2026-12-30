@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { BarChart3, ExternalLink, Facebook, Instagram, Lock, Menu, X } from 'lucide-react';
+import { BarChart3, ExternalLink, Facebook, Instagram, LogOut, Menu, ShieldCheck, X } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
+import { useAdminAuth } from '../context/AdminAuthContext';
 
 const NAV_LINKS = [
   { to: '/', label: 'Inicio', end: true },
@@ -15,10 +16,39 @@ const NAV_LINKS = [
 export function Layout({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { snapshot } = useSiteData();
+  const { isAdmin, email, signOut } = useAdminAuth();
   const { siteContent } = snapshot;
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      {/* Admin-only floating session bar (invisible to public visitors!) */}
+      {isAdmin && (
+        <div className="bg-slate-950 text-slate-200 border-b border-slate-800 px-4 py-2 text-xs">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              Sesión Admin activa{email ? ` (${email})` : ''}
+            </span>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/admin"
+                className="px-2.5 py-1 rounded-md bg-[#C8102E] text-white font-semibold hover:bg-[#A60D26] transition-colors"
+              >
+                Volver al Panel Admin
+              </Link>
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="inline-flex items-center gap-1 text-slate-300 hover:text-white transition-colors"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Salir
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Top red accent bar */}
       <div className="h-1.5 bg-[#C8102E] w-full" />
 
@@ -234,13 +264,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
           <div className="mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
             <p>© {new Date().getFullYear()} Comité UCR Partido de Carlos Tejedor.</p>
-            <Link
-              to="/admin"
-              className="inline-flex items-center gap-1.5 text-slate-400 hover:text-white transition-colors"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              Panel de administración
-            </Link>
+            <p>Partido de Carlos Tejedor, Provincia de Buenos Aires</p>
           </div>
         </div>
       </footer>
