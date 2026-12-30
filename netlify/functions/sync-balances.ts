@@ -1,14 +1,30 @@
 import type { Context } from '@netlify/functions';
 
 const MUNICIPAL_BALANCES_URL = 'https://carlostejedor.gob.ar/balances/';
-const ALLOWED_PDF_PREFIX = 'https://carlostejedor.gob.ar/wp-content/uploads/';
+const ALLOWED_HOST = 'carlostejedor.gob.ar';
+const ALLOWED_PATH_PREFIX = '/wp-content/uploads/';
 const USER_AGENT = 'UCR-Carlos-Tejedor-Observatorio/1.0 (+https://carlostejedor.gob.ar/balances/)';
+const MAX_PDF_BYTES = 5_800_000; // Netlify Function response limit safeguard (~6 MB)
 
 interface DiscoveredPdfLink {
   url: string;
   label: string;
   filename: string;
   inferredYear: number | null;
+}
+
+function isAllowedMunicipalPdfUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    return (
+      u.protocol === 'https:' &&
+      u.hostname === ALLOWED_HOST &&
+      u.pathname.startsWith(ALLOWED_PATH_PREFIX) &&
+      u.pathname.toLowerCase().endsWith('.pdf')
+    );
+  } catch {
+    return false;
+  }
 }
 
 function decodeHtmlEntities(s: string): string {
@@ -32,18 +48,19 @@ function extractPdfLinksFromHtml(html: string, yearFilter?: number): DiscoveredP
   while ((match = regex.exec(html)) !== null) {
     let rawUrl = match[1].trim();
     if (rawUrl.startsWith('/')) {
-      rawUrl = `https://carlostejedor.gob.ar${rawUrl}`;
+      rawUrl = `https://${ALLOWED_HOST}${rawUrl}`;
     }
-    if (!rawUrl.startsWith(ALLOWED_PDF_PREFIX)) continue;
+    if (!isAllowedMunicipalPdfUrl(rawUrl)) continue;
 
     const label = decodeHtmlEntities(match[2] || '');
     const filename = decodeURIComponent(rawUrl.split('/').pop()?.split('?')[0] ?? 'documento.pdf');
 
-    // Infer year from filename or link label (the client-side RAFAM classifier ALWAYS confirms the true internal year!)
+    // Informational year hint only: if a PDF has NO year in its filename/label, KEEP it so
+    // the client-side RAFAM header classifier determines its true fiscal year!
     const yearMatch = `${filename} ${label}`.match(/\b(202\d|203\d)\b/);
     const inferredYear = yearMatch ? Number(yearMatch[1]) : null;
 
-    if (yearFilter && inferredYear !== yearFilter) continue;
+    if (yearFilter && inferredYear !== null && inferredYear !== yearFilter) continue;
     if (seenUrls.has(rawUrl)) continue;
     seenUrls.add(rawUrl);
 
@@ -60,7 +77,7 @@ function extractPdfLinksFromHtml(html: string, yearFilter?: number): DiscoveredP
 
 export default async (req: Request, _context: Context) => {
   const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': req.headers.get('origin') ?? '*',
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   };
@@ -82,6 +99,7 @@ export default async (req: Request, _context: Context) => {
           'User-Agent': USER_AGENT,
           Accept: 'text/html,application/xhtml+xml',
         },
+        signal: AbortSignal.timeout(15000),
       });
 
       if (!res.ok) {
@@ -108,11 +126,8 @@ export default async (req: Request, _context: Context) => {
 
     if (mode === 'proxy') {
       const targetUrl = url.searchParams.get('url') ?? '';
-      // Strict SSRF allowlist: ONLY official PDFs under carlostejedor.gob.ar/wp-content/uploads/
-      if (
-        !targetUrl.startsWith(ALLOWED_PDF_PREFIX) ||
-        !targetUrl.toLowerCase().includes('.pdf')
-      ) {
+      // Strict URL validation: HTTPS + exact host carlostejedor.gob.ar + /wp-content/uploads/*.pdf
+      if (!isAllowedMunicipalPdfUrl(targetUrl)) {
         return Response.json(
           { error: 'URL no permitida. Solo se permiten PDFs oficiales de carlostejedor.gob.ar.' },
           { status: 400, headers: corsHeaders },
@@ -121,6 +136,7 @@ export default async (req: Request, _context: Context) => {
 
       const pdfRes = await fetch(targetUrl, {
         headers: { 'User-Agent': USER_AGENT },
+        signal: AbortSignal.timeout(15000),
       });
 
       if (!pdfRes.ok) {
@@ -130,7 +146,28 @@ export default async (req: Request, _context: Context) => {
         );
       }
 
+      const contentLen = Number(pdfRes.headers.get('content-length') ?? '0');
+      if (contentLen > MAX_PDF_BYTES) {
+        return Response.json(
+          {
+            error:
+              'El PDF supera el límite de 5,8 MB del sincronizador. Descargalo del sitio municipal y subilo con el botón "Respaldo manual".',
+          },
+          { status: 413, headers: corsHeaders },
+        );
+      }
+
       const buf = await pdfRes.arrayBuffer();
+      if (buf.byteLength > MAX_PDF_BYTES) {
+        return Response.json(
+          {
+            error:
+              'El PDF supera el límite de 5,8 MB del sincronizador. Subilo con el botón "Respaldo manual".',
+          },
+          { status: 413, headers: corsHeaders },
+        );
+      }
+
       return new Response(buf, {
         status: 200,
         headers: {

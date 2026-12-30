@@ -177,18 +177,22 @@ export function Block1Overview({ bundle, latestExec }: Props) {
           )}
         </div>
 
-        {/* Card 4: Deuda Flotante (prioridad visual) + Devengado pend. pago, Pagado y Deuda consolidada */}
+        {/* Card 4: Deuda Flotante oficial (Stock de Deuda) + Pagado, Devengado pend. y Consolidada */}
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Deuda flotante (corto plazo)
+            Deuda flotante oficial (corto plazo)
           </p>
           {latestExec && paid !== null ? (
             <>
-              <p className="text-2xl font-extrabold text-amber-700 tabular-nums">
-                {formatArsMillions(
-                  latestExec.debt.floatingDebtOfficial ?? latestExec.totals.unpaidAccrued,
-                )}
-              </p>
+              {latestExec.debt.floatingDebtOfficial !== null ? (
+                <p className="text-2xl font-extrabold text-amber-700 tabular-nums">
+                  {formatArsMillions(latestExec.debt.floatingDebtOfficial)}
+                </p>
+              ) : (
+                <p className="text-sm font-semibold text-slate-500 pt-1">
+                  Sin datos oficiales de Stock de Deuda
+                </p>
+              )}
               <div className="space-y-1 pt-1.5 border-t border-slate-100 text-xs">
                 <div className="flex justify-between gap-2">
                   <span className="text-slate-500">Devengado pend. pago:</span>

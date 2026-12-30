@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, ChevronDown, ChevronRight, Info } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Info } from 'lucide-react';
 import type {
   ActivityBudget,
   AreaBudget,
@@ -41,6 +41,14 @@ function formatActivityLabel(name: string): string {
   return name;
 }
 
+function isEffectivelySymbolic(act: ActivityBudget): boolean {
+  return (
+    act.isSymbolic &&
+    !(act.current && act.current > 1000) &&
+    !(act.accrued && act.accrued > 0)
+  );
+}
+
 /**
  * Group leaf activities cleanly per area & program while preserving 100% centavo-exact totals.
  * Works dynamically across budget exercises (2026, 2027, 2028+) by matching normalized names/codes.
@@ -50,7 +58,9 @@ function buildGroupedActivityRows(
   prog: ProgramBudget,
   hasExec: boolean,
 ): DisplayActivityRow[] | null {
-  const realActs = prog.activities.filter((act) => !act.isSymbolic && act.approved > 0);
+  const realActs = prog.activities.filter(
+    (act) => !isEffectivelySymbolic(act) && (act.approved > 0 || (act.accrued ?? 0) > 0),
+  );
 
   // Areas that stay fully collapsed at program level (no sub-activity list):
   // - Concejo Deliberante (1110200000): unified single block
@@ -349,10 +359,17 @@ export function Block3Areas({ budget, latestExec }: Props) {
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold self-start sm:self-auto">
-          <CheckCircle2 className="w-3.5 h-3.5" />
-          Suma de las {areas.length} áreas = Total del presupuesto ✔
-        </div>
+        {budget.validationPassed ? (
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold self-start sm:self-auto">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            Suma de las {areas.length} áreas = Total del presupuesto ✔
+          </div>
+        ) : (
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold self-start sm:self-auto">
+            <AlertTriangle className="w-3.5 h-3.5" />
+            Validación pendiente de revisión
+          </div>
+        )}
       </div>
 
       <div className="space-y-3">
@@ -405,9 +422,9 @@ function AreaAccordionRow({
     return b.approved - a.approved;
   });
 
-  // Collect symbolic activities (<= $1.000) across the area
+  // Collect symbolic activities (<= $1.000 AND without real modification/execution during the year)
   const symbolicActivities = area.programs.flatMap((p) =>
-    p.activities.filter((act) => act.isSymbolic).map((act) => ({ progName: p.name, ...act })),
+    p.activities.filter((act) => isEffectivelySymbolic(act)).map((act) => ({ progName: p.name, ...act })),
   );
 
   // Detect Salud Mental activity dynamically inside Salud

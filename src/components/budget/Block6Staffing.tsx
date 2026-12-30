@@ -135,6 +135,14 @@ export function Block6Staffing({ budget, latestExec }: Props) {
                   <strong className="text-base text-[#C8102E]">
                     {formatArsMillions(s.professionalServicesAccrued)}
                   </strong>
+                  <span className="block text-[11px] font-semibold text-[#C8102E]">
+                    {formatPct(
+                      s.professionalServicesBudget > 0
+                        ? (s.professionalServicesAccrued / s.professionalServicesBudget) * 100
+                        : 0,
+                    )}{' '}
+                    del presup.
+                  </span>
                 </div>
               )}
           </div>

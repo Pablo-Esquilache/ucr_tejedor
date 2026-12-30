@@ -20,12 +20,18 @@ export function Block2Resources({ budget, latestExec }: Props) {
   const municipalBudget = budget.proceedence
     .filter((p) => p.origin === 'municipal')
     .reduce((s, p) => s + p.budgeted, 0);
-  const totalProc = provincialBudget + municipalBudget || budget.totalApproved;
+  const nationalBudget = budget.proceedence
+    .filter((p) => p.origin === 'nacional')
+    .reduce((s, p) => s + p.budgeted, 0);
+  const totalProc = provincialBudget + municipalBudget + nationalBudget || budget.totalApproved;
   const provShare = totalProc > 0 ? (provincialBudget / totalProc) * 100 : 0;
   const muniShare = totalProc > 0 ? (municipalBudget / totalProc) * 100 : 0;
+  const natShare = totalProc > 0 ? (nationalBudget / totalProc) * 100 : 0;
 
   const provCollected = latestExec?.proceedenceCollected.provincialCollected ?? null;
   const muniCollected = latestExec?.proceedenceCollected.municipalCollected ?? null;
+  const natCollected = latestExec?.proceedenceCollected.nationalCollected ?? null;
+  const hasNational = nationalBudget > 0 || (natCollected !== null && natCollected > 0);
 
   return (
     <section className="space-y-6">
@@ -77,9 +83,18 @@ export function Block2Resources({ budget, latestExec }: Props) {
           >
             {muniShare >= 12 ? `Propios ${formatPct(muniShare)}` : ''}
           </div>
+          {hasNational && (
+            <div
+              className="bg-sky-700 h-full flex items-center justify-center text-[11px] font-bold text-white"
+              style={{ width: `${natShare}%` }}
+              title={`Origen Nacional: ${formatPct(natShare)}`}
+            >
+              {natShare >= 10 ? `Nación ${formatPct(natShare)}` : ''}
+            </div>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className={`grid grid-cols-1 ${hasNational ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4`}>
           <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -121,6 +136,29 @@ export function Block2Resources({ budget, latestExec }: Props) {
               <p className="text-xs text-slate-500">Sin datos de ejecución publicados aún</p>
             )}
           </div>
+
+          {hasNational && (
+            <div className="rounded-xl bg-sky-50/60 border border-sky-200/80 p-4 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-sky-800">
+                  Origen Nacional (Transferencias)
+                </span>
+                <span className="text-xs font-bold text-sky-900">{formatPct(natShare)}</span>
+              </div>
+              <p className="text-lg font-extrabold text-slate-950 tabular-nums">
+                Presupuestado: {formatArsMillions(nationalBudget)}
+              </p>
+              {natCollected !== null ? (
+                <p className="text-xs text-slate-600 tabular-nums">
+                  Ingresado al corte:{' '}
+                  <strong className="text-emerald-700">{formatArsMillions(natCollected)}</strong> (
+                  {formatPct(nationalBudget > 0 ? (natCollected / nationalBudget) * 100 : 0)})
+                </p>
+              ) : (
+                <p className="text-xs text-slate-500">Sin datos de ejecución publicados aún</p>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

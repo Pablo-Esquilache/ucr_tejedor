@@ -27,20 +27,36 @@ export interface PdfPageLines {
 }
 
 /**
- * Fix frequent RAFAM PDF mojibake/accent issues (e.g. Ańo, PerÃ-odo, Polķtica)
+ * Fix frequent RAFAM PDF mojibake/accent/font-encoding issues
+ * (e.g. Ańo, PerÃ-odo, Polķtica, Programįtica, Pśblicos, Secretarķa)
  */
 export function cleanRafamText(input: string): string {
   return input
-    .replace(/Ańo/g, 'Año')
-    .replace(/ańo/g, 'año')
+    .replace(/į/g, 'á')
+    .replace(/Į/g, 'Á')
+    .replace(/ķ/g, 'í')
+    .replace(/Ķ/g, 'Í')
+    .replace(/ś/g, 'ú')
+    .replace(/Ś/g, 'Ú')
+    .replace(/ń/g, 'ñ')
+    .replace(/Ń/g, 'Ñ')
     .replace(/PerÃ-odo/g, 'Período')
-    .replace(/Polķtica/g, 'Política')
     .replace(/EconÃ³mica/g, 'Económica')
     .replace(/FunciÃ³n/g, 'Función')
     .replace(/TesorerÃ-a/g, 'Tesorería')
     .replace(/\u00a0/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/**
+ * Strip Argentine or US formatted monetary tokens from a description label
+ */
+export function stripMonetaryTokens(input: string): string {
+  return input.replace(
+    /-?(?:\d{1,3}(?:\.\d{3})+,\d{2}|\d{1,3}(?:,\d{3})+\.\d{2}|\d+,\d{2}|(?<![.\d])\d+\.\d{2}(?![.\d]))/g,
+    '',
+  );
 }
 
 /**

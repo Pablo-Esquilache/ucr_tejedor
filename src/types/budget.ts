@@ -222,6 +222,8 @@ export interface QuarterlyExecution {
     municipalCollected: number;
     provincialEstimated: number;
     provincialCollected: number;
+    nationalEstimated?: number;
+    nationalCollected?: number;
   };
   debt: {
     consolidatedTotal: number | null;

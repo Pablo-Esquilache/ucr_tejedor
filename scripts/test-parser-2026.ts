@@ -89,6 +89,38 @@ async function main() {
   const q3AreasAccruedSum = Object.values(q3.byArea).reduce((s, a) => s + a.accrued, 0);
   assertClose('3T Suma Devengado por Area', q3AreasAccruedSum, 16922380742.58, 1.0);
 
+  // CRITICAL ACTIVITY-BY-ACTIVITY CROSS-CHECK (catches any misattributed direct programs!)
+  let actChecked = 0;
+  let actMismatches = 0;
+  for (const area of budget.areas) {
+    const execArea = q3.byArea[area.jurisdictionCode];
+    if (!execArea) {
+      console.error(`FAIL | Missing execution for area ${area.jurisdictionCode} ${area.displayName}`);
+      actMismatches++;
+      continue;
+    }
+    for (const prog of area.programs) {
+      const execProg = execArea.byProgram[prog.code];
+      for (const act of prog.activities) {
+        const execAct = execProg?.byActivity[act.code];
+        const execApproved = execAct?.approved ?? 0;
+        actChecked++;
+        if (Math.abs(execApproved - act.approved) > 1.0) {
+          console.error(
+            `FAIL | Activity mismatch ${area.jurisdictionCode} ${act.code} (${act.name}): budget=${act.approved} vs execApproved=${execApproved}`,
+          );
+          actMismatches++;
+        }
+      }
+    }
+  }
+  if (actMismatches === 0) {
+    console.log(`PASS | Activity-by-activity Crédito Aprobado check: ALL ${actChecked} activities match to <$1 ✔`);
+  } else {
+    console.error(`FAIL | ${actMismatches} activity mismatches out of ${actChecked}`);
+    process.exitCode = 1;
+  }
+
   console.log('\n--- 3T Recursos Totals ---', q3.resourcesTotals);
   console.log('--- 3T Proceedence Collected ---', q3.proceedenceCollected);
 

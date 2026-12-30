@@ -46,9 +46,9 @@ export function buildMainTaxes(
   const classifyTax = (code: string, name: string): { key: TaxSummary['key']; isPrior: boolean } | null => {
     // Only Rubro 121xxxx (Tasas)
     if (!code.startsWith('121')) return null;
-    const isPrior = code.endsWith('02') || norm(name).includes('anterior');
+    const isPrior = code.endsWith('02') || code.endsWith('03') || norm(name).includes('anterior');
     if (code.startsWith('12103')) return { key: 'red_vial', isPrior };
-    if (code.startsWith('12109')) return { key: 'marcas_senales', isPrior: false };
+    if (code.startsWith('12109')) return { key: 'marcas_senales', isPrior };
     if (code.startsWith('12101')) return { key: 'abl', isPrior };
     if (code.startsWith('12105')) return { key: 'seguridad_higiene', isPrior };
     return { key: 'otras_tasas', isPrior };
@@ -136,19 +136,29 @@ export function buildTaxServiceComparisons(
   const taxes = buildMainTaxes(budget, exec);
   const byKey = Object.fromEntries(taxes.map((t) => [t.key, t])) as Record<TaxSummary['key'], TaxSummary>;
 
-  // 1. Red Vial: Program 53 (Red Vial Municipal y Provincial) + Program 74 (Red Vial Tres Algarrobos)
-  const redVialExp = sumProgramsOrActivities(budget, exec, (_a, pCode, pName) => {
+  // 1. Red Vial: Obras (1110104000) Prog 53 + Delegación Tres Algarrobos (1110106000) Prog 74
+  const redVialExp = sumProgramsOrActivities(budget, exec, (a, pCode, pName) => {
     const np = norm(pName);
-    return pCode === '53' || pCode === '74' || np.includes('red vial');
+    if (a.jurisdictionCode === '1110104000' && (pCode === '53' || np.includes('red vial'))) return true;
+    if (a.jurisdictionCode === '1110106000' && (pCode === '74' || np.includes('red vial'))) return true;
+    return false;
   });
 
-  // 2. ABL: Program 52 (Servicios Urbanos) + Medio Ambiente Recolección/Barrido (55.02 / 55.03) + Program 73 (Mant. Vía Pública Tres Algarrobos)
-  const ablExp = sumProgramsOrActivities(budget, exec, (_a, pCode, pName, actCode, actName) => {
+  // 2. ABL: Obras (1110104000) Prog 52 + Prog 55 (55.02/55.03) + Delegación Tres Algarrobos (1110106000) Prog 73
+  const ablExp = sumProgramsOrActivities(budget, exec, (a, pCode, pName, actCode, actName) => {
     const np = norm(pName);
     const na = norm(actName);
-    if (pCode === '52' || np.includes('servicios urbanos')) return true;
-    if (pCode === '73' || (np.includes('mantenimiento') && np.includes('via publica'))) return true;
+    if (a.jurisdictionCode === '1110104000' && (pCode === '52' || np.includes('servicios urbanos'))) {
+      return true;
+    }
     if (
+      a.jurisdictionCode === '1110106000' &&
+      (pCode === '73' || (np.includes('mantenimiento') && np.includes('via publica')))
+    ) {
+      return true;
+    }
+    if (
+      a.jurisdictionCode === '1110104000' &&
       pCode === '55' &&
       (actCode.startsWith('55.02') ||
         actCode.startsWith('55.03') ||
@@ -160,10 +170,10 @@ export function buildTaxServiceComparisons(
     return false;
   });
 
-  // 3. Seguridad e Higiene: Program 39 (Control de Inspección Urbana: Habilitaciones, Bromatología, Zoonosis)
-  const segHigExp = sumProgramsOrActivities(budget, exec, (_a, pCode, pName) => {
+  // 3. Seguridad e Higiene: Gobierno (1110102000) Prog 39 (Control de Inspección Urbana)
+  const segHigExp = sumProgramsOrActivities(budget, exec, (a, pCode, pName) => {
     const np = norm(pName);
-    return pCode === '39' || np.includes('inspeccion urbana');
+    return a.jurisdictionCode === '1110102000' && (pCode === '39' || np.includes('inspeccion urbana'));
   });
 
   const makeRow = (
@@ -313,14 +323,15 @@ export function buildLocalityCards(
   const collectForLocality = (
     key: LocalityCard['key'],
     name: string,
-    keywords: string[],
+    pattern: RegExp,
   ): LocalityCard => {
     const items: LocalityItem[] = [];
     for (const area of enrichedAreas) {
       for (const p of area.programs) {
         for (const act of p.activities) {
           const na = norm(act.name);
-          if (keywords.some((kw) => na.includes(kw)) && act.approved > 1000) {
+          const hasRealAmount = act.approved > 1000 || (act.accrued ?? 0) > 0;
+          if (pattern.test(na) && hasRealAmount) {
             items.push({
               areaName: area.displayName,
               code: act.code,
@@ -364,9 +375,9 @@ export function buildLocalityCards(
 
   return [
     tresAlgarrobosCard,
-    collectForLocality('colonia_sere', 'Colonia Seré', ['colonia sere', 'sere']),
-    collectForLocality('timote', 'Timote', ['timote']),
-    collectForLocality('curaru', 'Curarú', ['curaru']),
+    collectForLocality('colonia_sere', 'Colonia Seré', /\b(?:colonia\s+)?sere\b/),
+    collectForLocality('timote', 'Timote', /\btimote\b/),
+    collectForLocality('curaru', 'Curarú', /\bcuraru\b/),
   ];
 }
 
@@ -377,24 +388,42 @@ export function buildEducationSummary(
   budget: ParsedBudgetYear,
   exec: QuarterlyExecution | null,
 ): EducationSummary {
-  const infra = sumProgramsOrActivities(budget, exec, (_a, pCode, _pName, actCode, actName) => {
+  const infra = sumProgramsOrActivities(budget, exec, (a, pCode, _pName, actCode, actName) => {
     const na = norm(actName);
-    return (pCode === '51' && (actCode.startsWith('51.60') || na.includes('instituciones educativas')));
+    return (
+      a.jurisdictionCode === '1110104000' &&
+      pCode === '51' &&
+      (actCode.startsWith('51.60') || na.includes('instituciones educativas'))
+    );
   });
 
-  const scholarships = sumProgramsOrActivities(budget, exec, (_a, _pCode, _pName, actCode, actName) => {
+  const scholarships = sumProgramsOrActivities(budget, exec, (a, pCode, _pName, actCode, actName) => {
     const na = norm(actName);
-    return actCode.startsWith('61.11') || na.includes('becas estudiantiles');
+    return (
+      a.jurisdictionCode === '1110105000' &&
+      pCode === '61' &&
+      (actCode.startsWith('61.11') || na.includes('becas estudiantiles'))
+    );
   });
 
-  const studentHouse = sumProgramsOrActivities(budget, exec, (_a, _pCode, _pName, actCode, actName) => {
+  const studentHouse = sumProgramsOrActivities(budget, exec, (a, pCode, _pName, actCode, actName) => {
     const na = norm(actName);
-    return actCode.startsWith('61.10') || na.includes('casa del estudiante');
+    return (
+      a.jurisdictionCode === '1110105000' &&
+      pCode === '61' &&
+      (actCode.startsWith('61.10') || na.includes('casa del estudiante'))
+    );
   });
 
-  const totalBudgeted = round2(infra.budgeted + scholarships.budgeted + studentHouse.budgeted);
+  // Only include Casa del Estudiante in displayed totals if it has non-symbolic budget or execution
+  const includeStudentHouse =
+    studentHouse.budgeted > 1000 || (studentHouse.accrued !== null && studentHouse.accrued > 0);
+  const shBudget = includeStudentHouse ? studentHouse.budgeted : 0;
+  const shAccrued = includeStudentHouse ? (studentHouse.accrued ?? 0) : 0;
+
+  const totalBudgeted = round2(infra.budgeted + scholarships.budgeted + shBudget);
   const totalAccrued = exec
-    ? round2((infra.accrued ?? 0) + (scholarships.accrued ?? 0) + (studentHouse.accrued ?? 0))
+    ? round2((infra.accrued ?? 0) + (scholarships.accrued ?? 0) + shAccrued)
     : null;
 
   return {

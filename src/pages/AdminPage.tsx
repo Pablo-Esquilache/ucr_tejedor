@@ -181,6 +181,20 @@ export function AdminPage() {
   }
 
   if (!isSupabaseConfigured && !localPreviewMode) {
+    if (!import.meta.env.DEV) {
+      return (
+        <div className="max-w-lg mx-auto px-4 py-16">
+          <div className="bg-white rounded-2xl border border-red-200 p-8 shadow-sm space-y-4">
+            <h1 className="text-xl font-bold text-slate-950">Panel Admin no configurado</h1>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Faltan las variables de entorno <code className="font-mono">VITE_SUPABASE_URL</code> y{' '}
+              <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> en el entorno de producción.
+              Por seguridad, el acceso administrativo permanece deshabilitado hasta configurarlas.
+            </p>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="max-w-lg mx-auto px-4 py-16">
         <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm space-y-5">
@@ -355,7 +369,7 @@ function BudgetsAdminTab({
   const [parsing, setParsing] = useState(false);
   const [progress, setProgress] = useState({ msg: '', pct: 0 });
   const [preview, setPreview] = useState<ParsedBudgetYear | null>(null);
-  const [status, setStatus] = useState<BudgetStatus>('aprobado');
+  const [status, setStatus] = useState<BudgetStatus>('proyecto');
   const [statusDate, setStatusDate] = useState(new Date().toISOString().slice(0, 10));
   const [publishing, setPublishing] = useState(false);
 
@@ -381,6 +395,13 @@ function BudgetsAdminTab({
 
   async function handlePublish() {
     if (!preview) return;
+    if (!preview.validationPassed) {
+      notify(
+        'err',
+        'No se puede publicar un presupuesto que no supera los controles de integridad. Revisá los archivos del ZIP.',
+      );
+      return;
+    }
     setPublishing(true);
     try {
       const toSave: ParsedBudgetYear = { ...preview, status, statusDate };
@@ -508,12 +529,12 @@ function BudgetsAdminTab({
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={handlePublish}
-                disabled={publishing}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C8102E] text-white text-sm font-semibold hover:bg-[#A60D26] disabled:opacity-60"
+                disabled={publishing || !preview.validationPassed}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C8102E] text-white text-sm font-semibold hover:bg-[#A60D26] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 {publishing ? 'Publicando...' : `Publicar Presupuesto ${preview.year}`}
@@ -525,6 +546,11 @@ function BudgetsAdminTab({
               >
                 Cancelar
               </button>
+              {!preview.validationPassed && (
+                <span className="text-xs font-semibold text-amber-800">
+                  Publicación bloqueada hasta que cierren todas las validaciones.
+                </span>
+              )}
             </div>
           </div>
         )}

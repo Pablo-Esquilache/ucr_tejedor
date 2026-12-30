@@ -233,35 +233,49 @@ export async function saveQuarterlyExecutions(
   if (isSupabaseConfigured && supabase) {
     const { data: userData } = await supabase.auth.getUser();
     for (const q of quarters) {
-      await supabase
-        .from('quarterly_executions')
-        .update({ is_active: false })
-        .eq('year', q.year)
-        .eq('quarter', q.quarter);
-
-      const { data: verRows } = await supabase
+      const { data: verRows, error: verErr } = await supabase
         .from('quarterly_executions')
         .select('version')
         .eq('year', q.year)
         .eq('quarter', q.quarter)
         .order('version', { ascending: false })
         .limit(1);
+      if (verErr) throw new Error(`Error consultando versión del trimestre: ${verErr.message}`);
 
       const nextVer = ((verRows?.[0]?.version as number | undefined) ?? 0) + 1;
-      const { error } = await supabase.from('quarterly_executions').insert({
-        year: q.year,
-        quarter: q.quarter,
-        version: nextVer,
-        period_start: q.periodStart,
-        period_end: q.periodEnd,
-        sync_source: q.syncSource,
-        source_hash: q.sourceHash,
-        execution_data: q,
-        is_active: true,
-        published: true,
-        created_by: userData.user?.id ?? null,
-      });
-      if (error) throw new Error(error.message);
+
+      // Insert-first pattern: insert the new active version BEFORE deactivating older versions,
+      // so a failed insert can NEVER leave a quarter without an active published record.
+      const { data: inserted, error: insErr } = await supabase
+        .from('quarterly_executions')
+        .insert({
+          year: q.year,
+          quarter: q.quarter,
+          version: nextVer,
+          period_start: q.periodStart,
+          period_end: q.periodEnd,
+          sync_source: q.syncSource,
+          source_hash: q.sourceHash,
+          execution_data: q,
+          is_active: true,
+          published: true,
+          created_by: userData.user?.id ?? null,
+        })
+        .select('id')
+        .single();
+      if (insErr || !inserted) {
+        throw new Error(`Error guardando trimestre ${q.quarter}T ${q.year}: ${insErr?.message ?? 'sin id'}`);
+      }
+
+      const { error: deactErr } = await supabase
+        .from('quarterly_executions')
+        .update({ is_active: false })
+        .eq('year', q.year)
+        .eq('quarter', q.quarter)
+        .neq('id', inserted.id);
+      if (deactErr) {
+        throw new Error(`Error desactivando versión previa del ${q.quarter}T: ${deactErr.message}`);
+      }
     }
   }
 

@@ -35,7 +35,7 @@ function localSyncBalancesDevMiddleware(): Plugin {
               const filename = decodeURIComponent(raw.split('/').pop()?.split('?')[0] ?? 'doc.pdf');
               const ym = `${filename} ${label}`.match(/\b(202\d|203\d)\b/);
               const inferredYear = ym ? Number(ym[1]) : null;
-              if (yearFilter && inferredYear !== yearFilter) continue;
+              if (yearFilter && inferredYear !== null && inferredYear !== yearFilter) continue;
               if (seen.has(raw)) continue;
               seen.add(raw);
               links.push({ url: raw, label: label || filename, filename, inferredYear });

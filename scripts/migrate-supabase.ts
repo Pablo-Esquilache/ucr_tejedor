@@ -20,10 +20,22 @@ async function main() {
   await client.connect();
   console.log('Conectado a Supabase Postgres ✔');
 
-  const sqlPath = path.resolve('supabase/migrations/001_initial_schema.sql');
-  const sql = fs.readFileSync(sqlPath, 'utf8');
-  await client.query(sql);
-  console.log('Migración 001_initial_schema.sql aplicada ✔');
+  const hasBase = await client.query(
+    `select exists (select 1 from pg_tables where schemaname = 'public' and tablename = 'fiscal_years') as ok`,
+  );
+  if (!hasBase.rows[0]?.ok) {
+    const sqlPath = path.resolve('supabase/migrations/001_initial_schema.sql');
+    await client.query(fs.readFileSync(sqlPath, 'utf8'));
+    console.log('Migración 001_initial_schema.sql aplicada ✔');
+  } else {
+    console.log('Base 001_initial_schema.sql ya aplicada (omitida) ✔');
+  }
+
+  const hardeningPath = path.resolve('supabase/migrations/002_hardening.sql');
+  if (fs.existsSync(hardeningPath)) {
+    await client.query(fs.readFileSync(hardeningPath, 'utf8'));
+    console.log('Migración 002_hardening.sql aplicada ✔');
+  }
 
   // Seed default site_content if missing
   await client.query(

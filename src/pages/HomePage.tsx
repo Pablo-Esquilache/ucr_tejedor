@@ -29,9 +29,9 @@ export function HomePage() {
       ? (latestExec.totals.accrued / latestExec.totals.current) * 100
       : null;
 
-  const partialBalance =
+  const partialCashBalance =
     latestExec && latestExec.resourcesTotals.collected > 0
-      ? latestExec.resourcesTotals.collected - latestExec.totals.accrued
+      ? latestExec.resourcesTotals.collected - latestExec.totals.paid
       : null;
 
   return (
@@ -157,21 +157,21 @@ export function HomePage() {
 
               <div>
                 <p className="text-xs uppercase tracking-wider text-slate-400">
-                  Resultado parcial (Superávit / Déficit)
+                  Resultado de caja parcial
                 </p>
-                {partialBalance !== null ? (
+                {partialCashBalance !== null ? (
                   <>
                     <p
                       className={`text-2xl sm:text-3xl font-extrabold tabular-nums mt-1 ${
-                        partialBalance >= 0 ? 'text-emerald-400' : 'text-red-400'
+                        partialCashBalance >= 0 ? 'text-emerald-400' : 'text-red-400'
                       }`}
                     >
-                      {partialBalance >= 0 ? '+' : '−'}
-                      {formatArsMillions(Math.abs(partialBalance))}
+                      {partialCashBalance >= 0 ? '+' : '−'}
+                      {formatArsMillions(Math.abs(partialCashBalance))}
                     </p>
                     <p className="text-xs text-slate-400 mt-1">
-                      {partialBalance >= 0 ? 'Superávit parcial' : 'Déficit parcial'} · Recaudado
-                      vs. Devengado al {latestExec?.periodEnd}
+                      Recaudado menos Pagado al {latestExec?.periodEnd}. Base caja parcial: no
+                      incluye facturas impagas ni remanentes de años anteriores.
                     </p>
                   </>
                 ) : (

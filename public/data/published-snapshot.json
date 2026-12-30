@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T18:24:54.578Z",
+  "generatedAt": "2026-12-30T16:32:39.735Z",
   "siteContent": {
     "updatedAt": "2026-12-29T04:04:03.205Z",
     "contactEmail": "ucrcarlostejedor@gmail.com",
@@ -48,14 +48,15 @@
         "year": 2026,
         "status": "en_ejecucion",
         "statusDate": "2025-12-04",
-        "generatedAt": "2026-12-29T18:24:22.727Z",
+        "generatedAt": "2026-12-30T16:31:10.885Z",
         "totalApproved": 18690891290.22,
         "areasSum": 18690891290.22,
         "validationPassed": true,
         "validationNotes": [
           "Suma de las 10 áreas = Total del presupuesto ✔",
           "Suma de Procedencia de Recursos = Total del presupuesto ✔",
-          "Suma de Incisos (Objeto del Gasto) = Total del presupuesto ✔"
+          "Suma de Incisos (Objeto del Gasto) = Total del presupuesto ✔",
+          "Total Formulario 12 (serie trianual) = Total del presupuesto ✔"
         ],
         "areas": [
           {
@@ -6632,10 +6633,10 @@
         },
         "sourceDocuments": [
           {
-            "filename": "Calculo de Recursos por Rubro 2026.pdf",
-            "reportType": "budget_resources_rubro",
-            "pages": 4,
-            "hash": "d7f461bc0cf0a116"
+            "filename": "Presupuesto de Gastos por Categoria Programatica 2026.pdf",
+            "reportType": "budget_programmatic",
+            "pages": 17,
+            "hash": "65470ee763f23c68"
           },
           {
             "filename": "Calculo de Recursos por Procedencia 2026.pdf",
@@ -6644,16 +6645,10 @@
             "hash": "8fa5030dd1385928"
           },
           {
-            "filename": "Presupuesto de Gastos por Categoria Programatica 2026.pdf",
-            "reportType": "budget_programmatic",
-            "pages": 17,
-            "hash": "65470ee763f23c68"
-          },
-          {
-            "filename": "Formulario 6_Recursos Humanos_Por Cargos_Por Jurisdiccion y Cargo 2026.pdf",
-            "reportType": "budget_form6_jurisdiction",
-            "pages": 11,
-            "hash": "023271a6c93ffe0b"
+            "filename": "Calculo de Recursos por Rubro 2026.pdf",
+            "reportType": "budget_resources_rubro",
+            "pages": 4,
+            "hash": "d7f461bc0cf0a116"
           },
           {
             "filename": "Formulario 12_Resumen de Gastos Por Inciso 2026.pdf",
@@ -6666,6 +6661,12 @@
             "reportType": "budget_jurisdiction_object",
             "pages": 64,
             "hash": "dbf992cc7e15187d"
+          },
+          {
+            "filename": "Formulario 6_Recursos Humanos_Por Cargos_Por Jurisdiccion y Cargo 2026.pdf",
+            "reportType": "budget_form6_jurisdiction",
+            "pages": 11,
+            "hash": "023271a6c93ffe0b"
           }
         ],
         "downloadableOrdinances": [
@@ -6690,7 +6691,7 @@
           "label": "2° Trimestre (1° Semestre)",
           "periodStart": "02/01/2026",
           "periodEnd": "30/06/2026",
-          "syncedAt": "2026-12-29T18:24:27.947Z",
+          "syncedAt": "2026-12-30T16:31:22.686Z",
           "syncSource": "manual_upload",
           "sourceHash": "39c8f681-4d5dbd00-53fef56f-590f9685-c30e69d0-e3a6cfb6-e94cbcb7",
           "totals": {
@@ -6712,7 +6713,9 @@
             "municipalEstimated": 3059619294.39,
             "municipalCollected": 2822290566.77,
             "provincialEstimated": 15631271995.83,
-            "provincialCollected": 7701850174.71
+            "provincialCollected": 7701850174.71,
+            "nationalEstimated": 0,
+            "nationalCollected": 0
           },
           "debt": {
             "consolidatedTotal": 2219202923.96,
@@ -7176,11 +7179,55 @@
               "accrued": 1197223032.63,
               "paid": 1129958552.1,
               "byProgram": {
+                "92": {
+                  "approved": 6016921.82,
+                  "current": 6016921.82,
+                  "accrued": 19992069.04,
+                  "paid": 19992069.04,
+                  "byActivity": {
+                    "92.00.00": {
+                      "approved": 6016921.82,
+                      "current": 6016921.82,
+                      "accrued": 19992069.04,
+                      "paid": 19992069.04
+                    }
+                  },
+                  "byInciso": {
+                    "7": {
+                      "approved": 6016921.82,
+                      "current": 6016921.82,
+                      "accrued": 19992069.04,
+                      "paid": 19992069.04
+                    }
+                  }
+                },
+                "93": {
+                  "approved": 1068894117.07,
+                  "current": 1068894117.07,
+                  "accrued": 740845933.55,
+                  "paid": 740845933.55,
+                  "byActivity": {
+                    "93.00.00": {
+                      "approved": 1068894117.07,
+                      "current": 1068894117.07,
+                      "accrued": 740845933.55,
+                      "paid": 740845933.55
+                    }
+                  },
+                  "byInciso": {
+                    "7": {
+                      "approved": 1068894117.07,
+                      "current": 1068894117.07,
+                      "accrued": 740845933.55,
+                      "paid": 740845933.55
+                    }
+                  }
+                },
                 "01": {
-                  "approved": 1816423173.65,
-                  "current": 1890591356.99,
-                  "accrued": 1197223032.63,
-                  "paid": 1129958552.1,
+                  "approved": 741512134.76,
+                  "current": 815680318.1,
+                  "accrued": 436385030.04,
+                  "paid": 369120549.51,
                   "byActivity": {
                     "01.01.00": {
                       "approved": 293974174.55,
@@ -7237,10 +7284,10 @@
                       "paid": 29543178.81
                     },
                     "01.10.00": {
-                      "approved": 1074912038.89,
-                      "current": 1074912038.89,
-                      "accrued": 760838002.59,
-                      "paid": 760838002.59
+                      "approved": 1000,
+                      "current": 1000,
+                      "accrued": 0,
+                      "paid": 0
                     }
                   },
                   "byInciso": {
@@ -7273,12 +7320,6 @@
                       "current": 95665500,
                       "accrued": 0,
                       "paid": 0
-                    },
-                    "7": {
-                      "approved": 1074911038.89,
-                      "current": 1074911038.89,
-                      "accrued": 760838002.59,
-                      "paid": 760838002.59
                     }
                   }
                 }
@@ -7565,10 +7606,10 @@
                   }
                 },
                 "53": {
-                  "approved": 934147031.17,
-                  "current": 1015687446.28,
-                  "accrued": 594274811.29,
-                  "paid": 564181351.43,
+                  "approved": 892074907.74,
+                  "current": 973615322.85,
+                  "accrued": 572626674.39,
+                  "paid": 545963314.53,
                   "byActivity": {
                     "53.01.00": {
                       "approved": 228740288.97,
@@ -7583,36 +7624,70 @@
                       "paid": 298571799.13
                     },
                     "53.03.00": {
-                      "approved": 184101803.88,
-                      "current": 184101803.88,
-                      "accrued": 162725924.52,
-                      "paid": 156183544.52
+                      "approved": 142029680.45,
+                      "current": 142029680.45,
+                      "accrued": 141077787.62,
+                      "paid": 137965507.62
                     }
                   },
                   "byInciso": {
                     "1": {
-                      "approved": 336267792.85,
-                      "current": 336267792.85,
-                      "accrued": 158925266.64,
-                      "paid": 158925266.64
+                      "approved": 295223969.42,
+                      "current": 295223969.42,
+                      "accrued": 141638629.74,
+                      "paid": 141638629.74
                     },
                     "2": {
-                      "approved": 347310734.05,
-                      "current": 428851149.16,
-                      "accrued": 373544654.67,
-                      "paid": 347147814.81
+                      "approved": 347110734.05,
+                      "current": 428651149.16,
+                      "accrued": 373391454.67,
+                      "paid": 346994614.81
                     },
                     "3": {
-                      "approved": 52941300,
-                      "current": 52941300,
-                      "accrued": 58287848.47,
-                      "paid": 54591228.47
+                      "approved": 52113000,
+                      "current": 52113000,
+                      "accrued": 54079548.47,
+                      "paid": 53813028.47
                     },
                     "4": {
                       "approved": 197627204.27,
                       "current": 197627204.27,
                       "accrued": 3517041.51,
                       "paid": 3517041.51
+                    }
+                  }
+                },
+                "54": {
+                  "approved": 42072123.43,
+                  "current": 42072123.43,
+                  "accrued": 21648136.9,
+                  "paid": 18218036.9,
+                  "byActivity": {
+                    "54.00.00": {
+                      "approved": 42072123.43,
+                      "current": 42072123.43,
+                      "accrued": 21648136.9,
+                      "paid": 18218036.9
+                    }
+                  },
+                  "byInciso": {
+                    "1": {
+                      "approved": 41043823.43,
+                      "current": 41043823.43,
+                      "accrued": 17286636.9,
+                      "paid": 17286636.9
+                    },
+                    "2": {
+                      "approved": 200000,
+                      "current": 200000,
+                      "accrued": 153200,
+                      "paid": 153200
+                    },
+                    "3": {
+                      "approved": 828300,
+                      "current": 828300,
+                      "accrued": 4208300,
+                      "paid": 778200
                     }
                   }
                 },
@@ -8142,13 +8217,13 @@
                     }
                   }
                 },
-                "00": {
+                "01": {
                   "approved": 171609067.61,
                   "current": 171609067.61,
                   "accrued": 85769196.76,
                   "paid": 82748526.77,
                   "byActivity": {
-                    "00.00.00": {
+                    "01.00.00": {
                       "approved": 171609067.61,
                       "current": 171609067.61,
                       "accrued": 85769196.76,
@@ -8229,10 +8304,10 @@
               "paid": 871143276.76,
               "byProgram": {
                 "71": {
-                  "approved": 1149443084.08,
-                  "current": 1149443084.08,
-                  "accrued": 730263174.17,
-                  "paid": 698141153.18,
+                  "approved": 41561419.51,
+                  "current": 41561419.51,
+                  "accrued": 25640502.31,
+                  "paid": 25640502.31,
                   "byActivity": {
                     "71.01.00": {
                       "approved": 41090719.51,
@@ -8247,42 +8322,162 @@
                       "paid": 226546
                     },
                     "71.03.00": {
-                      "approved": 1107882664.57,
-                      "current": 1107882664.57,
-                      "accrued": 704622671.86,
-                      "paid": 672500650.87
+                      "approved": 1000,
+                      "current": 1000,
+                      "accrued": 0,
+                      "paid": 0
                     }
                   },
                   "byInciso": {
                     "1": {
-                      "approved": 531521123.81,
-                      "current": 531521123.81,
-                      "accrued": 244636773.41,
-                      "paid": 244636773.41
+                      "approved": 18125819.51,
+                      "current": 18125819.51,
+                      "accrued": 14275109.05,
+                      "paid": 14275109.05
                     },
                     "2": {
-                      "approved": 227337124.46,
-                      "current": 227337124.46,
-                      "accrued": 223354555.79,
-                      "paid": 191395734.8
+                      "approved": 13483100,
+                      "current": 13483100,
+                      "accrued": 7307608.85,
+                      "paid": 7307608.85
                     },
                     "3": {
-                      "approved": 245144200,
-                      "current": 245144200,
-                      "accrued": 181103131.36,
-                      "paid": 181079931.36
+                      "approved": 9485700,
+                      "current": 9485700,
+                      "accrued": 4057784.41,
+                      "paid": 4057784.41
                     },
                     "4": {
-                      "approved": 25110635.81,
-                      "current": 25110635.81,
-                      "accrued": 1194677.84,
-                      "paid": 1194677.84
+                      "approved": 30000,
+                      "current": 30000,
+                      "accrued": 0,
+                      "paid": 0
                     },
                     "5": {
-                      "approved": 120330000,
-                      "current": 120330000,
+                      "approved": 436800,
+                      "current": 436800,
+                      "accrued": 0,
+                      "paid": 0
+                    }
+                  }
+                },
+                "72": {
+                  "approved": 192992817.73,
+                  "current": 192992817.73,
+                  "accrued": 110351621.61,
+                  "paid": 110188421.61,
+                  "byActivity": {
+                    "72.00.00": {
+                      "approved": 192992817.73,
+                      "current": 192992817.73,
+                      "accrued": 110351621.61,
+                      "paid": 110188421.61
+                    }
+                  },
+                  "byInciso": {
+                    "1": {
+                      "approved": 57290117.73,
+                      "current": 57290117.73,
+                      "accrued": 29485513.64,
+                      "paid": 29485513.64
+                    },
+                    "2": {
+                      "approved": 2749000,
+                      "current": 2749000,
+                      "accrued": 599772.2,
+                      "paid": 599772.2
+                    },
+                    "3": {
+                      "approved": 13060500,
+                      "current": 13060500,
+                      "accrued": 292300,
+                      "paid": 269100
+                    },
+                    "5": {
+                      "approved": 119893200,
+                      "current": 119893200,
                       "accrued": 79974035.77,
                       "paid": 79834035.77
+                    }
+                  }
+                },
+                "73": {
+                  "approved": 648424913.36,
+                  "current": 648424913.36,
+                  "accrued": 417036616.97,
+                  "paid": 416985676.97,
+                  "byActivity": {
+                    "73.00.00": {
+                      "approved": 648424913.36,
+                      "current": 648424913.36,
+                      "accrued": 417036616.97,
+                      "paid": 416985676.97
+                    }
+                  },
+                  "byInciso": {
+                    "1": {
+                      "approved": 390719913.36,
+                      "current": 390719913.36,
+                      "accrued": 169106551.28,
+                      "paid": 169106551.28
+                    },
+                    "2": {
+                      "approved": 40282000,
+                      "current": 40282000,
+                      "accrued": 87852337.52,
+                      "paid": 87801397.52
+                    },
+                    "3": {
+                      "approved": 217373000,
+                      "current": 217373000,
+                      "accrued": 158938458.35,
+                      "paid": 158938458.35
+                    },
+                    "4": {
+                      "approved": 50000,
+                      "current": 50000,
+                      "accrued": 1139269.82,
+                      "paid": 1139269.82
+                    }
+                  }
+                },
+                "74": {
+                  "approved": 266463933.48,
+                  "current": 266463933.48,
+                  "accrued": 177234433.28,
+                  "paid": 145326552.29,
+                  "byActivity": {
+                    "74.00.00": {
+                      "approved": 266463933.48,
+                      "current": 266463933.48,
+                      "accrued": 177234433.28,
+                      "paid": 145326552.29
+                    }
+                  },
+                  "byInciso": {
+                    "1": {
+                      "approved": 65385273.21,
+                      "current": 65385273.21,
+                      "accrued": 31769599.44,
+                      "paid": 31769599.44
+                    },
+                    "2": {
+                      "approved": 170823024.46,
+                      "current": 170823024.46,
+                      "accrued": 127594837.22,
+                      "paid": 95686956.23
+                    },
+                    "3": {
+                      "approved": 5225000,
+                      "current": 5225000,
+                      "accrued": 17814588.6,
+                      "paid": 17814588.6
+                    },
+                    "4": {
+                      "approved": 25030635.81,
+                      "current": 25030635.81,
+                      "accrued": 55408.02,
+                      "paid": 55408.02
                     }
                   }
                 },
@@ -8822,13 +9017,13 @@
                     }
                   }
                 },
-                "00": {
+                "01": {
                   "approved": 209298755.56,
                   "current": 209298755.56,
                   "accrued": 109283638.67,
                   "paid": 108989489.66,
                   "byActivity": {
-                    "00.00.00": {
+                    "01.00.00": {
                       "approved": 209298755.56,
                       "current": 209298755.56,
                       "accrued": 109283638.67,
@@ -10320,7 +10515,7 @@
           "label": "3° Trimestre",
           "periodStart": "02/01/2026",
           "periodEnd": "30/09/2026",
-          "syncedAt": "2026-12-29T18:24:32.456Z",
+          "syncedAt": "2026-12-30T16:31:34.652Z",
           "syncSource": "manual_upload",
           "sourceHash": "4bbb6801-686976b1-9e7dc003-e9c03935-f94bac9d-ffb898f4",
           "totals": {
@@ -10342,7 +10537,9 @@
             "municipalEstimated": 3059619294.39,
             "municipalCollected": 3966170624.29,
             "provincialEstimated": 15631271995.83,
-            "provincialCollected": 12718221766.82
+            "provincialCollected": 12718221766.82,
+            "nationalEstimated": 0,
+            "nationalCollected": 0
           },
           "debt": {
             "consolidatedTotal": 2219173795.16,
@@ -10806,11 +11003,55 @@
               "accrued": 1404286461.81,
               "paid": 1354349822.69,
               "byProgram": {
+                "92": {
+                  "approved": 6016921.82,
+                  "current": 6016921.82,
+                  "accrued": 20021273.66,
+                  "paid": 20021273.66,
+                  "byActivity": {
+                    "92.00.00": {
+                      "approved": 6016921.82,
+                      "current": 6016921.82,
+                      "accrued": 20021273.66,
+                      "paid": 20021273.66
+                    }
+                  },
+                  "byInciso": {
+                    "7": {
+                      "approved": 6016921.82,
+                      "current": 6016921.82,
+                      "accrued": 20021273.66,
+                      "paid": 20021273.66
+                    }
+                  }
+                },
+                "93": {
+                  "approved": 1068894117.07,
+                  "current": 1068894117.07,
+                  "accrued": 740845933.55,
+                  "paid": 740845933.55,
+                  "byActivity": {
+                    "93.00.00": {
+                      "approved": 1068894117.07,
+                      "current": 1068894117.07,
+                      "accrued": 740845933.55,
+                      "paid": 740845933.55
+                    }
+                  },
+                  "byInciso": {
+                    "7": {
+                      "approved": 1068894117.07,
+                      "current": 1068894117.07,
+                      "accrued": 740845933.55,
+                      "paid": 740845933.55
+                    }
+                  }
+                },
                 "01": {
-                  "approved": 1816423173.65,
-                  "current": 1954507731.95,
-                  "accrued": 1404286461.81,
-                  "paid": 1354349822.69,
+                  "approved": 741512134.76,
+                  "current": 879596693.06,
+                  "accrued": 643419254.6,
+                  "paid": 593482615.48,
                   "byActivity": {
                     "01.01.00": {
                       "approved": 293974174.55,
@@ -10867,10 +11108,10 @@
                       "paid": 45775650.32
                     },
                     "01.10.00": {
-                      "approved": 1074912038.89,
-                      "current": 1074912038.89,
-                      "accrued": 760867207.21,
-                      "paid": 760867207.21
+                      "approved": 1000,
+                      "current": 1000,
+                      "accrued": 0,
+                      "paid": 0
                     }
                   },
                   "byInciso": {
@@ -10903,12 +11144,6 @@
                       "current": 95665500,
                       "accrued": 0,
                       "paid": 0
-                    },
-                    "7": {
-                      "approved": 1074911038.89,
-                      "current": 1074911038.89,
-                      "accrued": 760867207.21,
-                      "paid": 760867207.21
                     }
                   }
                 }
@@ -11195,10 +11430,10 @@
                   }
                 },
                 "53": {
-                  "approved": 934147031.17,
-                  "current": 1015687446.28,
-                  "accrued": 1042502331.28,
-                  "paid": 1009191508.74,
+                  "approved": 892074907.74,
+                  "current": 973615322.85,
+                  "accrued": 1006736217,
+                  "paid": 973501494.46,
                   "byActivity": {
                     "53.01.00": {
                       "approved": 228740288.97,
@@ -11213,30 +11448,30 @@
                       "paid": 560161352.13
                     },
                     "53.03.00": {
-                      "approved": 184101803.88,
-                      "current": 184101803.88,
-                      "accrued": 278955993.71,
-                      "paid": 277108780.01
+                      "approved": 142029680.45,
+                      "current": 142029680.45,
+                      "accrued": 243189879.43,
+                      "paid": 241418765.73
                     }
                   },
                   "byInciso": {
                     "1": {
-                      "approved": 336267792.85,
-                      "current": 336267792.85,
-                      "accrued": 248077550.55,
-                      "paid": 248077550.55
+                      "approved": 295223969.42,
+                      "current": 295223969.42,
+                      "accrued": 222813047.89,
+                      "paid": 222813047.89
                     },
                     "2": {
-                      "approved": 347310734.05,
-                      "current": 428851149.16,
-                      "accrued": 581086239.15,
-                      "paid": 554062567.61
+                      "approved": 347110734.05,
+                      "current": 428651149.16,
+                      "accrued": 579588339.15,
+                      "paid": 552580767.61
                     },
                     "3": {
-                      "approved": 52941300,
-                      "current": 52941300,
-                      "accrued": 159040278.07,
-                      "paid": 152753127.07
+                      "approved": 52113000,
+                      "current": 52113000,
+                      "accrued": 150036566.45,
+                      "paid": 143809415.45
                     },
                     "4": {
                       "approved": 197627204.27,
@@ -11249,6 +11484,40 @@
                       "current": 0,
                       "accrued": 0,
                       "paid": 0
+                    }
+                  }
+                },
+                "54": {
+                  "approved": 42072123.43,
+                  "current": 42072123.43,
+                  "accrued": 35766114.28,
+                  "paid": 35690014.28,
+                  "byActivity": {
+                    "54.00.00": {
+                      "approved": 42072123.43,
+                      "current": 42072123.43,
+                      "accrued": 35766114.28,
+                      "paid": 35690014.28
+                    }
+                  },
+                  "byInciso": {
+                    "1": {
+                      "approved": 41043823.43,
+                      "current": 41043823.43,
+                      "accrued": 25264502.66,
+                      "paid": 25264502.66
+                    },
+                    "2": {
+                      "approved": 200000,
+                      "current": 200000,
+                      "accrued": 1497900,
+                      "paid": 1481800
+                    },
+                    "3": {
+                      "approved": 828300,
+                      "current": 828300,
+                      "accrued": 9003711.62,
+                      "paid": 8943711.62
                     }
                   }
                 },
@@ -11790,13 +12059,13 @@
                     }
                   }
                 },
-                "00": {
+                "01": {
                   "approved": 171609067.61,
                   "current": 171609067.61,
                   "accrued": 130444057.9,
                   "paid": 126088106.9,
                   "byActivity": {
-                    "00.00.00": {
+                    "01.00.00": {
                       "approved": 171609067.61,
                       "current": 171609067.61,
                       "accrued": 130444057.9,
@@ -11883,10 +12152,10 @@
               "paid": 1451658629.04,
               "byProgram": {
                 "71": {
-                  "approved": 1149443084.08,
-                  "current": 1149443084.08,
-                  "accrued": 1224694995.93,
-                  "paid": 1177864762.43,
+                  "approved": 41561419.51,
+                  "current": 41561419.51,
+                  "accrued": 50921620.67,
+                  "paid": 48454938.67,
                   "byActivity": {
                     "71.01.00": {
                       "approved": 41090719.51,
@@ -11901,42 +12170,162 @@
                       "paid": 697332
                     },
                     "71.03.00": {
-                      "approved": 1107882664.57,
-                      "current": 1107882664.57,
-                      "accrued": 1173773375.26,
-                      "paid": 1129409823.76
+                      "approved": 1000,
+                      "current": 1000,
+                      "accrued": 0,
+                      "paid": 0
                     }
                   },
                   "byInciso": {
                     "1": {
-                      "approved": 531521123.81,
-                      "current": 531521123.81,
-                      "accrued": 373997132.2,
-                      "paid": 373997132.2
+                      "approved": 18125819.51,
+                      "current": 18125819.51,
+                      "accrued": 17917152.39,
+                      "paid": 17917152.39
                     },
                     "2": {
-                      "approved": 227337124.46,
-                      "current": 227337124.46,
-                      "accrued": 398283768.08,
-                      "paid": 361174952.32
+                      "approved": 13483100,
+                      "current": 13483100,
+                      "accrued": 10984813.85,
+                      "paid": 9863131.85
                     },
                     "3": {
-                      "approved": 245144200,
-                      "current": 245144200,
-                      "accrued": 333014496.52,
-                      "paid": 324081926.52
+                      "approved": 9485700,
+                      "current": 9485700,
+                      "accrued": 22019654.43,
+                      "paid": 20674654.43
                     },
                     "4": {
-                      "approved": 25110635.81,
-                      "current": 25110635.81,
-                      "accrued": 2309260.16,
-                      "paid": 1911803.53
+                      "approved": 30000,
+                      "current": 30000,
+                      "accrued": 0,
+                      "paid": 0
                     },
                     "5": {
-                      "approved": 120330000,
-                      "current": 120330000,
+                      "approved": 436800,
+                      "current": 436800,
+                      "accrued": 0,
+                      "paid": 0
+                    }
+                  }
+                },
+                "72": {
+                  "approved": 192992817.73,
+                  "current": 192992817.73,
+                  "accrued": 165195877.67,
+                  "paid": 164540516.56,
+                  "byActivity": {
+                    "72.00.00": {
+                      "approved": 192992817.73,
+                      "current": 192992817.73,
+                      "accrued": 165195877.67,
+                      "paid": 164540516.56
+                    }
+                  },
+                  "byInciso": {
+                    "1": {
+                      "approved": 57290117.73,
+                      "current": 57290117.73,
+                      "accrued": 46337579.54,
+                      "paid": 46337579.54
+                    },
+                    "2": {
+                      "approved": 2749000,
+                      "current": 2749000,
+                      "accrued": 980652.2,
+                      "paid": 724782.2
+                    },
+                    "3": {
+                      "approved": 13060500,
+                      "current": 13060500,
+                      "accrued": 787306.96,
+                      "paid": 779206.96
+                    },
+                    "5": {
+                      "approved": 119893200,
+                      "current": 119893200,
                       "accrued": 117090338.97,
                       "paid": 116698947.86
+                    }
+                  }
+                },
+                "73": {
+                  "approved": 648424913.36,
+                  "current": 648424913.36,
+                  "accrued": 704487625.08,
+                  "paid": 683588234.45,
+                  "byActivity": {
+                    "73.00.00": {
+                      "approved": 648424913.36,
+                      "current": 648424913.36,
+                      "accrued": 704487625.08,
+                      "paid": 683588234.45
+                    }
+                  },
+                  "byInciso": {
+                    "1": {
+                      "approved": 390719913.36,
+                      "current": 390719913.36,
+                      "accrued": 261806654.3,
+                      "paid": 261806654.3
+                    },
+                    "2": {
+                      "approved": 40282000,
+                      "current": 40282000,
+                      "accrued": 156339634.45,
+                      "paid": 142816270.45
+                    },
+                    "3": {
+                      "approved": 217373000,
+                      "current": 217373000,
+                      "accrued": 284171852.53,
+                      "paid": 277193282.53
+                    },
+                    "4": {
+                      "approved": 50000,
+                      "current": 50000,
+                      "accrued": 2169483.8,
+                      "paid": 1772027.17
+                    }
+                  }
+                },
+                "74": {
+                  "approved": 266463933.48,
+                  "current": 266463933.48,
+                  "accrued": 304089872.51,
+                  "paid": 281281072.75,
+                  "byActivity": {
+                    "74.00.00": {
+                      "approved": 266463933.48,
+                      "current": 266463933.48,
+                      "accrued": 304089872.51,
+                      "paid": 281281072.75
+                    }
+                  },
+                  "byInciso": {
+                    "1": {
+                      "approved": 65385273.21,
+                      "current": 65385273.21,
+                      "accrued": 47935745.97,
+                      "paid": 47935745.97
+                    },
+                    "2": {
+                      "approved": 170823024.46,
+                      "current": 170823024.46,
+                      "accrued": 229978667.58,
+                      "paid": 207770767.82
+                    },
+                    "3": {
+                      "approved": 5225000,
+                      "current": 5225000,
+                      "accrued": 26035682.6,
+                      "paid": 25434782.6
+                    },
+                    "4": {
+                      "approved": 25030635.81,
+                      "current": 25030635.81,
+                      "accrued": 139776.36,
+                      "paid": 139776.36
                     }
                   }
                 },
@@ -12476,13 +12865,13 @@
                     }
                   }
                 },
-                "00": {
+                "01": {
                   "approved": 209298755.56,
                   "current": 209298755.56,
                   "accrued": 178134777.57,
                   "paid": 177505877.57,
                   "byActivity": {
-                    "00.00.00": {
+                    "01.00.00": {
                       "approved": 209298755.56,
                       "current": 209298755.56,
                       "accrued": 178134777.57,

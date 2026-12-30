@@ -13,7 +13,7 @@ import type {
   StaffingByArea,
 } from '../../types/budget';
 import { classifyRafamPdf } from './classifier';
-import { cleanRafamText, extractAmounts, norm, readPdfPages, sha256Hex } from './pdfText';
+import { cleanRafamText, extractAmounts, norm, readPdfPages, sha256Hex, stripMonetaryTokens } from './pdfText';
 
 export const INCISO_LABELS: Record<string, { rafam: string; citizen: string }> = {
   '1': { rafam: 'Gastos en personal', citizen: 'Sueldos y remuneraciones' },
@@ -64,11 +64,26 @@ export function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
 
+const AGGREGATE_PARENT_JURISDICTIONS = new Set([
+  '1000000000',
+  '1100000000',
+  '1110000000',
+  '1110100000',
+  '1120000000',
+  '1130000000',
+  '1200000000',
+  '2000000000',
+]);
+
 /**
  * Parse "Presupuesto de Gastos por Jurisdiccion, Estructura Programatica y Objeto"
- * Extracts exact hierarchy: Jurisdiction -> Program -> Activity -> Inciso (+ 1.3.0.0 Servicios extraordinarios)
+ * Extracts exact hierarchy: Jurisdiction -> Program -> Activity -> Inciso (+ 1.3.0.0 & 3.4.0.0)
+ * Uses knownPrograms from the Programmatic report as primary truth, with X-coordinate as fallback.
  */
-async function parseBudgetJurisdictionObject(bytes: Uint8Array): Promise<{
+async function parseBudgetJurisdictionObject(
+  bytes: Uint8Array,
+  knownPrograms?: Set<string>,
+): Promise<{
   areas: AreaBudget[];
   extraordinaryServicesBudget: number;
   professionalServicesBudget: number;
@@ -168,7 +183,7 @@ async function parseBudgetJurisdictionObject(bytes: Uint8Array): Promise<{
         const jCode = jurMatch[1];
         const jName = cleanRafamText(jurMatch[2]);
         // Leaf subjurisdictions are 1110101000..1110109000 and 1110200000 (or any non-parent code)
-        if (!['1000000000', '1100000000', '1110000000', '1110100000'].includes(jCode)) {
+        if (!AGGREGATE_PARENT_JURISDICTIONS.has(jCode)) {
           curArea = ensureArea(jCode, jName);
           curProg = null;
           curAct = null;
@@ -233,8 +248,15 @@ async function parseBudgetJurisdictionObject(bytes: Uint8Array): Promise<{
         const label = cleanRafamText(codeNameMatch[2]);
         const minX = line.items[0]?.x ?? 0;
 
-        // Verified X-coordinates in RAFAM: Jurisdiction ~46, Program ~54, Activity ~68
-        if (minX < 62 || !curProg) {
+        // Classify Program vs Activity: require left-margin Program indentation (minX < 62)
+        // AND cross-validate against explicit XX.00.00 codes from Programmatic report when available.
+        // Never let Activity "01" (at x ~ 68) inside Program 35/52/61 switch curProg back to Program 01!
+        const isKnownProgram = knownPrograms?.has(`${curArea.code}|${code2}`) ?? false;
+        const looksLikeProgramByX = minX < 62;
+        const isProgram =
+          looksLikeProgramByX && (!knownPrograms || knownPrograms.size === 0 || isKnownProgram);
+
+        if (!curProg || isProgram) {
           curProg = ensureProg(curArea, code2, label);
           curAct = null;
           curInciso = null;
@@ -321,7 +343,7 @@ async function parseBudgetProgrammatic(bytes: Uint8Array): Promise<{
       if (jurMatch) {
         const code = jurMatch[1];
         const name = cleanRafamText(jurMatch[2]);
-        if (!['1000000000', '1100000000', '1110000000', '1110100000'].includes(code)) {
+        if (!AGGREGATE_PARENT_JURISDICTIONS.has(code)) {
           curJurCode = code;
           curJurName = name;
           curProgCode = null;
@@ -484,9 +506,7 @@ async function parseResourcesRubro(bytes: Uint8Array): Promise<ResourceItem[]> {
       if (nums.length >= 1) {
         // Leaf rubros have amounts on their row (parent headers like 1210100 have no amounts on their row)
         const namePart = cleanRafamText(
-          combined
-            .replace(/^\d{7}\s*-\s*/, '')
-            .replace(/-?(?:\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2})/g, ''),
+          stripMonetaryTokens(combined.replace(/^\d{7}\s*-\s*/, '')),
         );
         items.push({
           code,
@@ -522,8 +542,8 @@ async function parseForm12(
   for (const page of pages) {
     for (const line of page.lines) {
       const text = line.text;
-      // Subjurisdicción line e.g. "Subjurisdicción: 1110101000 - Conduccion Superior" or "Jurisdicción: 1110200000 - H.C.D."
-      const subMatch = text.match(/\b(111010\d000|1110200000)\s*-\s*(.+)$/);
+      // Subjurisdicción line e.g. "Subjurisdicción: 1110101000 - ..." or "1110110000" or "1110200000 - H.C.D."
+      const subMatch = text.match(/\b(11101\d{2}000|1110200000)\s*-\s*(.+)$/);
       if (subMatch) {
         curJurCode = subMatch[1];
         continue;
@@ -588,7 +608,8 @@ async function parseForm6Staffing(bytes: Uint8Array): Promise<{
       const nArea = norm(areaName);
       if (
         nArea.includes('departamento ejecutivo') ||
-        nArea.includes('administracion') ||
+        nArea.includes('administracion central') ||
+        nArea.includes('administracion municipal') ||
         nArea.includes('sector publico') ||
         nArea === 'general' ||
         nArea.includes('presupuesto')
@@ -671,7 +692,13 @@ export async function parseBudgetZip(
     byType('budget_programmatic')?.meta.year ??
     byType('budget_jurisdiction_object')?.meta.year ??
     byType('budget_resources_proceedence')?.meta.year ??
-    new Date().getFullYear();
+    null;
+
+  if (!detectedYear) {
+    throw new Error(
+      'No se pudo detectar el año del ejercicio en los encabezados de los PDFs RAFAM. Verificá que el ZIP contenga los reportes oficiales del presupuesto.',
+    );
+  }
 
   const sourceDocuments: SourceDocumentRef[] = [];
   const addSource = async (item: (typeof classified)[number] | undefined) => {
@@ -694,7 +721,10 @@ export async function parseBudgetZip(
 
   options?.onProgress?.('Leyendo presupuesto por áreas, programas e incisos...', 35);
   const progData = progFile ? await parseBudgetProgrammatic(progFile.entry.bytes) : null;
-  const jurObjData = jurObjFile ? await parseBudgetJurisdictionObject(jurObjFile.entry.bytes) : null;
+  const knownPrograms = progData ? new Set(Object.keys(progData.programNames)) : undefined;
+  const jurObjData = jurObjFile
+    ? await parseBudgetJurisdictionObject(jurObjFile.entry.bytes, knownPrograms)
+    : null;
 
   options?.onProgress?.('Leyendo cálculo de recursos y tasas...', 60);
   const procData = procFile ? await parseResourcesProceedence(procFile.entry.bytes) : null;
@@ -738,21 +768,37 @@ export async function parseBudgetZip(
   const byInciso = mapToIncisoList(jurObjData?.totalByInciso ?? {});
   const inciso1Budget = jurObjData?.totalByInciso['1'] ?? 0;
 
-  // Validation checks
+  // Validation checks (strict: requires core RAFAM reports & exact reconciliation)
   const validationNotes: string[] = [];
   const diffAreas = Math.abs(areasSum - totalApproved);
   const procSum = round2((procData?.proceedence ?? []).reduce((s, p) => s + p.budgeted, 0));
-  const diffProc = procData ? Math.abs(procSum - totalApproved) : 0;
+  const diffProc = procData ? Math.abs(procSum - totalApproved) : Number.POSITIVE_INFINITY;
   const incisoSum = round2(byInciso.reduce((s, i) => s + i.approved, 0));
   const diffInciso = Math.abs(incisoSum - totalApproved);
+  const diffForm12 = form12Data
+    ? Math.abs(form12Data.summary.currentProgrammed - totalApproved)
+    : 0;
 
-  if (diffAreas < 1) {
+  if (!progFile) {
+    validationNotes.push('Falta el reporte de Presupuesto por Estructura Programática');
+  }
+  if (!jurObjFile) {
+    validationNotes.push('Falta el reporte de Presupuesto por Jurisdicción, Estructura y Objeto');
+  }
+  if (!procData) {
+    validationNotes.push('Falta el reporte de Cálculo de Recursos por Procedencia');
+  }
+
+  if (totalApproved <= 0 || areas.length === 0) {
+    validationNotes.push('No se detectaron áreas ni montos válidos en el presupuesto');
+  } else if (diffAreas < 1) {
     validationNotes.push(`Suma de las ${areas.length} áreas = Total del presupuesto ✔`);
   } else {
     validationNotes.push(
       `Diferencia entre suma de áreas ($${areasSum}) y total ($${totalApproved}): $${round2(diffAreas)}`,
     );
   }
+
   if (procData) {
     if (diffProc < 1) {
       validationNotes.push('Suma de Procedencia de Recursos = Total del presupuesto ✔');
@@ -760,19 +806,37 @@ export async function parseBudgetZip(
       validationNotes.push(`Diferencia en Procedencia de Recursos: $${round2(diffProc)}`);
     }
   }
-  if (diffInciso < 1) {
+
+  if (diffInciso < 1 && incisoSum > 0) {
     validationNotes.push('Suma de Incisos (Objeto del Gasto) = Total del presupuesto ✔');
   } else {
     validationNotes.push(`Diferencia en suma de Incisos: $${round2(diffInciso)}`);
   }
 
-  const validationPassed = diffAreas < 1 && diffProc < 1 && diffInciso < 1 && areas.length > 0;
+  if (form12Data) {
+    if (diffForm12 < 1) {
+      validationNotes.push('Total Formulario 12 (serie trianual) = Total del presupuesto ✔');
+    } else {
+      validationNotes.push(`Diferencia en Formulario 12: $${round2(diffForm12)}`);
+    }
+  }
+
+  const validationPassed =
+    Boolean(progFile) &&
+    Boolean(jurObjFile) &&
+    Boolean(procData) &&
+    totalApproved > 0 &&
+    areas.length > 0 &&
+    diffAreas < 1 &&
+    diffProc < 1 &&
+    diffInciso < 1 &&
+    diffForm12 < 1;
 
   options?.onProgress?.('Validación completada', 100);
 
   return {
     year: detectedYear,
-    status: options?.status ?? 'aprobado',
+    status: options?.status ?? 'proyecto',
     statusDate: options?.statusDate ?? new Date().toISOString().slice(0, 10),
     generatedAt: new Date().toISOString(),
     totalApproved: round2(totalApproved),

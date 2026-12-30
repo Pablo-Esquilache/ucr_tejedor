@@ -1,7 +1,7 @@
 import JSZip from 'jszip';
 import type { QuarterlyExecution, SourceDocumentRef } from '../../types/budget';
 import { classifyRafamPdf, quarterLabel } from './classifier';
-import { cleanRafamText, extractAmounts, norm, readPdfPages, sha256Hex } from './pdfText';
+import { cleanRafamText, extractAmounts, norm, readPdfPages, sha256Hex, stripMonetaryTokens } from './pdfText';
 import { round2 } from './budgetParser';
 
 interface ExecutionTriple {
@@ -110,8 +110,9 @@ async function parseExpensesDetailPdf(
           continue;
         }
 
-        // Program header: "Apertura Programática: 01.00.00 - Conducción..." or "54.00.00 - ..."
-        const progMatch = text.match(/Apertura Program[aá]tica:\s*(\d{2})\.(\d{2})\.(\d{2})\s*-/i);
+        // Program header: "Apertura Programática: 01.00.00 - ..." or "Apertura Programįtica:54.00.00 - ..."
+        // (cleanRafamText normalizes broken glyphs like į->á, and we allow optional spaces around ":")
+        const progMatch = text.match(/Apertura\s+Program.{1,2}tica\s*:\s*(\d{2})\.(\d{2})\.(\d{2})\s*-/i);
         if (progMatch) {
           curProgCode = progMatch[1];
           curActCode = `${progMatch[1]}.${progMatch[2]}.${progMatch[3]}`;
@@ -273,6 +274,8 @@ async function parseResourcesExecutionPdf(bytes: Uint8Array): Promise<{
   let municipalCollected = 0;
   let provincialEstimated = 0;
   let provincialCollected = 0;
+  let nationalEstimated = 0;
+  let nationalCollected = 0;
   let totalEstimated = 0;
   let totalCurrent = 0;
   let totalAccrued = 0;
@@ -362,20 +365,30 @@ async function parseResourcesExecutionPdf(bytes: Uint8Array): Promise<{
       const proceedenceCode = procMatch?.[1];
 
       const nameClean = cleanRafamText(
-        combinedText
-          .replace(/.*?\d{2}\.\d\.\d{2}\.\d{2}\s*-\s*/, '')
-          .replace(/\b(11|12|21|22|31|32)\s*-\s*Origen.*/i, '')
-          .replace(/-?(?:\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2})/g, ''),
+        stripMonetaryTokens(
+          combinedText
+            .replace(/.*?\d{2}\.\d\.\d{2}\.\d{2}\s*-\s*/, '')
+            .replace(/\b(11|12|21|22|31|32)\s*-\s*Origen.*/i, ''),
+        ),
       );
 
-      resourcesByCode[normCode] = {
-        name: nameClean,
-        proceedenceCode,
-        estimated,
-        current,
-        accrued,
-        collected,
-      };
+      // Accumulate if the same 7-digit code appears twice across different procedencias
+      const existing = resourcesByCode[normCode];
+      if (existing) {
+        existing.estimated = round2(existing.estimated + estimated);
+        existing.current = round2(existing.current + current);
+        existing.accrued = round2(existing.accrued + accrued);
+        existing.collected = round2(existing.collected + collected);
+      } else {
+        resourcesByCode[normCode] = {
+          name: nameClean,
+          proceedenceCode,
+          estimated,
+          current,
+          accrued,
+          collected,
+        };
+      }
 
       if (proceedenceCode === '11' || proceedenceCode === '12') {
         municipalEstimated = round2(municipalEstimated + estimated);
@@ -383,6 +396,9 @@ async function parseResourcesExecutionPdf(bytes: Uint8Array): Promise<{
       } else if (proceedenceCode === '21' || proceedenceCode === '22') {
         provincialEstimated = round2(provincialEstimated + estimated);
         provincialCollected = round2(provincialCollected + collected);
+      } else if (proceedenceCode === '31' || proceedenceCode === '32') {
+        nationalEstimated = round2(nationalEstimated + estimated);
+        nationalCollected = round2(nationalCollected + collected);
       }
     }
   }
@@ -408,6 +424,8 @@ async function parseResourcesExecutionPdf(bytes: Uint8Array): Promise<{
       municipalCollected: round2(municipalCollected),
       provincialEstimated: round2(provincialEstimated),
       provincialCollected: round2(provincialCollected),
+      nationalEstimated: round2(nationalEstimated),
+      nationalCollected: round2(nationalCollected),
     },
     resourcesByCode,
   };
@@ -432,9 +450,10 @@ async function parseDebtStockPdf(bytes: Uint8Array): Promise<{
       const text = line.text;
       const n = norm(text);
 
-      const dateMatch = text.match(/(\d{2}\/\d{2}\/\d{4})/);
-      if (dateMatch && !asOfDate) {
-        asOfDate = dateMatch[1];
+      // Extract cutoff date strictly from "SALDO AL DD/MM/YYYY" (not footer print date)
+      const saldoMatch = text.match(/SALDO\s+AL\s+(\d{2}\/\d{2}\/\d{4})/i);
+      if (saldoMatch && !asOfDate) {
+        asOfDate = saldoMatch[1];
       }
 
       if (n.includes('1.1.') || n.includes('deuda publica consolidada')) {
@@ -454,6 +473,8 @@ async function parseDebtStockPdf(bytes: Uint8Array): Promise<{
       }
 
       if (inConsolidated) {
+        // Guard against double-counting if a future Stock de Deuda PDF includes a Total/Subtotal row
+        if (/^(sub)?total\b/i.test(n)) continue;
         const nums = extractAmounts(text);
         if (nums.length > 0) {
           // First numeric column on each creditor row is "SALDO AL DD/MM/YYYY"
@@ -591,6 +612,14 @@ export async function parseSefFiles(
     const resourcesPdf = find('exec_resources');
     const debtPdf = find('exec_debt_stock');
     const sefPdf = find('exec_sef');
+
+    if (!detailPdf && !purposePdf) {
+      ignoredFiles.push({
+        filename: g.files.map((f) => f.filename).join(', '),
+        reason: `El ${quarterLabel(g.quarter)} ${g.year} no incluye el reporte de Ejecución de Gastos ni Gastos por Finalidad y Función (se omite para no publicar totales en $0).`,
+      });
+      continue;
+    }
 
     const warnings: string[] = [];
     if (!sefPdf) {
