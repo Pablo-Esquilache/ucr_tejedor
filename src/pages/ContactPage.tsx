@@ -84,19 +84,20 @@ export function ContactPage() {
         message: message.trim(),
         consentPrivacy: consent,
       };
-      // 1. Save message directly to Supabase (always preserved in /admin -> Mensajes)
-      await submitContactMessage(payload);
 
-      // 2. Prepare zero-cost mailto + Gmail Web links prefilled with the message
+      // Open Gmail web directly in a new tab synchronously on click (avoids browser popup blockers)
       const targetEmail = siteContent.contactEmail?.trim();
+      let links: { mailtoUrl: string; gmailWebUrl: string; toEmail: string } | null = null;
       if (targetEmail) {
-        const links = buildEmailLinks(targetEmail, payload);
+        links = buildEmailLinks(targetEmail, payload);
         setSentLinks(links);
-        // Trigger native mailto (opens Gmail/Mail app cleanly on mobile & configured desktops)
-        window.location.href = links.mailtoUrl;
+        window.open(links.gmailWebUrl, '_blank', 'noopener,noreferrer');
       } else {
         setSentLinks(null);
       }
+
+      // Save message directly to Supabase (always preserved in /admin -> Mensajes)
+      await submitContactMessage(payload);
 
       setSent(true);
       setName('');
@@ -144,18 +145,11 @@ export function ContactPage() {
                     href={sentLinks.gmailWebUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C8102E] text-white text-xs font-semibold hover:bg-[#A60D26] transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C8102E] text-white text-xs font-semibold hover:bg-[#A60D26] transition-colors"
                   >
                     <Mail className="w-4 h-4" />
-                    Abrir en Gmail web
+                    Abrir en Gmail
                     <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                  <a
-                    href={sentLinks.mailtoUrl}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors"
-                  >
-                    <Mail className="w-4 h-4 text-[#C8102E]" />
-                    Abrir app de correo
                   </a>
                 </div>
               )}
@@ -301,12 +295,13 @@ export function ContactPage() {
                 <MapPin className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0" />
                 <span>{siteContent.contactAddress}</span>
               </li>
-              {siteContent.contactHours && (
-                <li className="flex items-start gap-3">
-                  <Clock className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0" />
-                  <span>{siteContent.contactHours}</span>
-                </li>
-              )}
+              {siteContent.contactHours?.trim() &&
+                !siteContent.contactHours.toLowerCase().includes('panel de administraci') && (
+                  <li className="flex items-start gap-3">
+                    <Clock className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0" />
+                    <span>{siteContent.contactHours.trim()}</span>
+                  </li>
+                )}
               {siteContent.contactEmail && (
                 <li className="flex items-start gap-3">
                   <Mail className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0" />
