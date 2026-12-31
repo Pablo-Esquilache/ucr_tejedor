@@ -28,7 +28,8 @@ export function Block5Education({ budget, latestExec }: Props) {
       budgeted: edu.scholarshipsBudgeted,
       accrued: edu.scholarshipsAccrued,
     },
-    ...(edu.studentHouseBudgeted > 1000
+    ...(edu.studentHouseBudgeted > 1000 ||
+    (edu.studentHouseAccrued !== null && edu.studentHouseAccrued > 0)
       ? [
           {
             title: 'Casa del Estudiante',

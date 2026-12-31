@@ -1,9 +1,47 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Clock, Facebook, Instagram, Mail, MapPin, Phone, Send } from 'lucide-react';
+import {
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Facebook,
+  Instagram,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Send,
+} from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import { submitContactMessage } from '../lib/repository';
 
 const LOCALITIES = ['Carlos Tejedor', 'Tres Algarrobos', 'Colonia Seré', 'Timote', 'Curarú', 'Otra'];
+
+function buildEmailLinks(
+  toEmail: string,
+  payload: { name: string; email: string; phone?: string; locality: string; message: string },
+) {
+  const subject = `Consulta web UCR Carlos Tejedor — ${payload.name} (${payload.locality})`;
+  const body = [
+    `Nombre: ${payload.name}`,
+    `Email: ${payload.email}`,
+    `Teléfono: ${payload.phone || 'No informado'}`,
+    `Localidad: ${payload.locality}`,
+    '',
+    'Mensaje:',
+    payload.message,
+  ].join('\n');
+
+  const mailtoUrl = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(toEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return { mailtoUrl, gmailWebUrl, toEmail };
+}
+
+function buildWhatsAppUrl(phoneRaw: string): string | null {
+  const digits = phoneRaw.replace(/\D/g, '');
+  if (digits.length < 8) return null;
+  const normalized = digits.startsWith('54') ? digits : `549${digits}`;
+  return `https://wa.me/${normalized}`;
+}
 
 export function ContactPage() {
   const { snapshot } = useSiteData();
@@ -17,6 +55,11 @@ export function ContactPage() {
   const [consent, setConsent] = useState(false);
   const [honeypot, setHoneypot] = useState(''); // simple antispam
   const [submitting, setSubmitting] = useState(false);
+  const [sentLinks, setSentLinks] = useState<{
+    mailtoUrl: string;
+    gmailWebUrl: string;
+    toEmail: string;
+  } | null>(null);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
 
@@ -41,27 +84,18 @@ export function ContactPage() {
         message: message.trim(),
         consentPrivacy: consent,
       };
-      // 1. Save message to Supabase (always preserved in /admin -> Mensajes)
+      // 1. Save message directly to Supabase (always preserved in /admin -> Mensajes)
       await submitContactMessage(payload);
 
-      // 2. Also submit to Netlify Forms (same-origin, fast, 4s timeout — never hangs UI)
-      try {
-        const body = new URLSearchParams({
-          'form-name': 'contacto',
-          name: payload.name,
-          email: payload.email,
-          phone: payload.phone || 'No informado',
-          locality: payload.locality,
-          message: payload.message,
-        });
-        await fetch('/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: body.toString(),
-          signal: AbortSignal.timeout(4000),
-        });
-      } catch {
-        // Non-blocking: message is already safely saved in Supabase
+      // 2. Prepare zero-cost mailto + Gmail Web links prefilled with the message
+      const targetEmail = siteContent.contactEmail?.trim();
+      if (targetEmail) {
+        const links = buildEmailLinks(targetEmail, payload);
+        setSentLinks(links);
+        // Trigger native mailto (opens Gmail/Mail app cleanly on mobile & configured desktops)
+        window.location.href = links.mailtoUrl;
+      } else {
+        setSentLinks(null);
       }
 
       setSent(true);
@@ -76,6 +110,8 @@ export function ContactPage() {
       setSubmitting(false);
     }
   }
+
+  const whatsappUrl = siteContent.contactPhone ? buildWhatsAppUrl(siteContent.contactPhone) : null;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
@@ -93,19 +129,49 @@ export function ContactPage() {
         {/* Form */}
         <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
           {sent ? (
-            <div className="py-10 text-center space-y-3">
+            <div className="py-8 text-center space-y-4">
               <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-              <h2 className="text-xl font-bold text-slate-900">¡Mensaje enviado!</h2>
+              <h2 className="text-xl font-bold text-slate-900">¡Mensaje registrado!</h2>
               <p className="text-sm text-slate-600 max-w-md mx-auto">
-                Gracias por escribirnos. El equipo del Comité revisará tu consulta a la brevedad.
+                Tu consulta ya quedó guardada para el equipo del Comité. Si además querés enviarla
+                desde tu correo electrónico, usá cualquiera de estos accesos con el texto ya
+                escrito:
               </p>
-              <button
-                type="button"
-                onClick={() => setSent(false)}
-                className="mt-3 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold"
-              >
-                Enviar otro mensaje
-              </button>
+
+              {sentLinks && (
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                  <a
+                    href={sentLinks.gmailWebUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C8102E] text-white text-xs font-semibold hover:bg-[#A60D26] transition-colors"
+                  >
+                    <Mail className="w-4 h-4" />
+                    Abrir en Gmail web
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                  <a
+                    href={sentLinks.mailtoUrl}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors"
+                  >
+                    <Mail className="w-4 h-4 text-[#C8102E]" />
+                    Abrir app de correo
+                  </a>
+                </div>
+              )}
+
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSent(false);
+                    setSentLinks(null);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+                >
+                  Enviar otro mensaje
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -254,8 +320,24 @@ export function ContactPage() {
               )}
               {siteContent.contactPhone && (
                 <li className="flex items-start gap-3">
-                  <Phone className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0" />
-                  <span>{siteContent.contactPhone}</span>
+                  {whatsappUrl ? (
+                    <>
+                      <MessageCircle className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                      <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:text-emerald-700 font-medium underline"
+                      >
+                        {siteContent.contactPhone} (WhatsApp)
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      <Phone className="w-4 h-4 text-[#C8102E] mt-0.5 shrink-0" />
+                      <span>{siteContent.contactPhone}</span>
+                    </>
+                  )}
                 </li>
               )}
               <li className="flex items-start gap-3">
